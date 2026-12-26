@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { units, type Baseline, type Context, type Decision, type Report } from './types'
 
 import { Verdict } from './Verdict'
@@ -32,6 +32,7 @@ function ContextEditor({
 }) {
   const [attachmentError, setAttachmentError] = useState('')
   const [importing, setImporting] = useState(false)
+  const files = useRef<HTMLInputElement>(null)
 
   async function attach(files: File[]) {
     setAttachmentError('')
@@ -64,7 +65,18 @@ function ContextEditor({
           Attach setting rules or character notes. The selected text is saved with the vote and sent to
           every configured unit.
         </p>
+        <button
+          disabled={busy || importing || context.attachments.length === 3}
+          onClick={() => files.current!.click()}
+        >
+          {importing ? 'Reading…' : 'Attach files'}
+        </button>
+        <span className="limits">
+          {context.attachments.length} of 3 · TXT, Markdown, CSV or JSON · up to 4,000 characters each
+        </span>
         <input
+          ref={files}
+          hidden
           type="file"
           aria-label="Attach reference files"
           accept=".txt,.md,.csv,.json"

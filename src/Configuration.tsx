@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { EvaStatusPlate } from './components/evangelion/sync/status-plate'
 import { installed, ModelPicker, useInstalledModels } from './ModelPicker'
 import {
@@ -318,6 +318,7 @@ export function Configuration({
                 Volume {draft.volume}%{' '}
                 <input
                   type="range"
+                  style={{ '--level': draft.volume + '%' } as CSSProperties}
                   value={draft.volume}
                   onChange={(e) => set({ ...draft, volume: Number(e.target.value) })}
                 />

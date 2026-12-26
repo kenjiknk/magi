@@ -288,7 +288,7 @@ votes may consume credit or count against account limits.
   during review, the reports of the other units.
 - Claude CLI, Codex CLI and OpenCode run in an empty folder. Claude CLI and OpenCode get no tools. Codex
   CLI keeps a few of its own that cannot be removed, without access to the shell, the network or the
-  services connected to the account, and it still reads the operator's `AGENTS.md`. No session is kept. OpenCode saves each one, so MAGI deletes it after the answer.
+  services connected to the account. The operator's own instructions are left out. No session is kept. OpenCode saves each one, so MAGI deletes it after the answer.
 - The API key is stored only if the system keyring can encrypt it. Otherwise it lasts for the session.
 - The log is a local SQLite file in `~/.config/MAGI`. Only the operator's account can read it, but it
   is **not encrypted**.

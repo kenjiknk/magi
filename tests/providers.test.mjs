@@ -1,10 +1,12 @@
 // @vitest-environment node
 import { EventEmitter } from 'node:events'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { expect, it, vi } from 'vitest'
 import { claudeModels, isClaudeModel, runClaude } from '../desktop/claude.mjs'
-import { lockdown } from '../desktop/codex.mjs'
+import { lockdown, privateHome } from '../desktop/codex.mjs'
 import { customModels, localModels, localServer, serverAddress } from '../desktop/local.mjs'
 import { consult, onDevice, validate } from '../desktop/council.mjs'
 import { opencodeModels, runOpencode } from '../desktop/opencode.mjs'
@@ -192,4 +194,22 @@ it('switches off every Codex tool that the installed version has', () => {
   ])
   // Without a list nothing is known to be off, so there is no vote.
   expect(() => lockdown('')).toThrow()
+})
+
+it('gives Codex the login of the operator and nothing else from their home', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'magi-test-'))
+  try {
+    // Without a login file the keyring is used, and that needs the real home.
+    expect(await privateHome(join(root, 'none'), root)).toBe(root)
+    writeFileSync(join(root, 'auth.json'), 'old')
+    writeFileSync(join(root, 'AGENTS.md'), 'PRIVATE')
+    const home = await privateHome(join(root, 'home'), root)
+    expect(readdirSync(home)).toEqual(['auth.json', 'auth.lock'])
+    writeFileSync(join(home, 'auth.json'), 'renewed')
+    expect(readFileSync(join(root, 'auth.json'), 'utf8')).toBe('renewed')
+    rmSync(home, { recursive: true })
+    expect(existsSync(join(root, 'auth.json'))).toBe(true)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { createInterface } from 'node:readline'
@@ -41,6 +41,20 @@ export function lockdown(features) {
   return tools.filter((name) => known.has(name)).flatMap((name) => ['--disable', name])
 }
 
+// A home of its own keeps the operator's AGENTS.md and skills out of a vote. The login is linked and
+// not copied, so that a renewed one, and the lock that guards it, still reach the real home.
+export async function privateHome(folder, home = process.env.CODEX_HOME || join(homedir(), '.codex')) {
+  try {
+    await access(join(home, 'auth.json'))
+  } catch {
+    // The login is in the keyring, which only the real home can find.
+    return home
+  }
+  await mkdir(folder)
+  for (const name of ['auth.json', 'auth.lock']) await symlink(join(home, name), join(folder, name))
+  return folder
+}
+
 export async function codexModels() {
   try {
     const { stdout } = await exec('codex', ['debug', 'models', '--bundled'], {
@@ -69,7 +83,10 @@ export async function runCodex({ model, effort = 'low', system, input, schema, s
     const outputSchema = join(sandboxDir, 'report.schema.json')
     const reportFile = join(sandboxDir, 'report.json')
     await writeFile(outputSchema, JSON.stringify(schema), { mode: 0o600 })
-    const features = await exec('codex', ['features', 'list'], { signal, timeout: 10000 })
+    const work = join(sandboxDir, 'work')
+    await mkdir(work)
+    const env = { ...process.env, CODEX_HOME: await privateHome(join(sandboxDir, 'home')) }
+    const features = await exec('codex', ['features', 'list'], { env, signal, timeout: 10000 })
     const args = [
       'exec',
       '--ignore-user-config',
@@ -94,7 +111,7 @@ export async function runCodex({ model, effort = 'low', system, input, schema, s
       '--model',
       model,
       '--cd',
-      sandboxDir,
+      work,
       '--output-schema',
       outputSchema,
       '--output-last-message',
@@ -105,7 +122,8 @@ export async function runCodex({ model, effort = 'low', system, input, schema, s
       '-',
     ]
     const subprocess = exec('codex', args, {
-      cwd: sandboxDir,
+      cwd: work,
+      env,
       signal,
       maxBuffer: 262144,
     })

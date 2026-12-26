@@ -1,0 +1,320 @@
+/*
+ * Start-up of an old machine. Nothing here eases or fades: every animation uses
+ * steps, as if each piece had to be computed and written to the screen.
+ * Delays follow the timeline at the top of Boot.tsx.
+ */
+@font-face {
+  font-family: 'VT323';
+  src: url('./fonts/VT323-Regular.ttf') format('truetype');
+}
+.boot-wait,
+.boot,
+.boot-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  /* The machine has no pointer until the program is running. */
+  cursor: none;
+}
+.boot-wait {
+  background: #000;
+}
+/* The tube warms up before the first character. */
+.boot {
+  background: #0d0803;
+  animation: tube-warm 0.6s steps(5) both;
+}
+@keyframes tube-warm {
+  from {
+    background: #000;
+  }
+}
+.boot pre {
+  margin: 0;
+  padding: 5vh 6vh;
+  font:
+    4.8vh/1.02 'VT323',
+    var(--mono);
+  color: var(--orange);
+  text-shadow: 0 0 0.35em #ff8e2b88;
+}
+.boot-cursor {
+  display: inline-block;
+  width: 0.4em;
+  height: 0.78em;
+  vertical-align: -0.1em;
+  background: var(--orange);
+  box-shadow: 0 0 0.35em #ff8e2b88;
+  animation:
+    appear 1ms 0.45s both,
+    cursor-blink 0.5s 0.45s steps(1) infinite;
+}
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* The start-up screen. Sizes follow the height of the display, as the ROM text does. */
+.eu-shell.boot-program {
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 3vh 5vh;
+  padding: 4vh 5vh;
+  background: var(--ink);
+  color: var(--orange);
+  font: 700 2.6vh/1.2 var(--telop);
+  letter-spacing: 0.06em;
+}
+.boot-program > header {
+  grid-column: 1 / -1;
+  position: static;
+  margin: 0;
+  padding: 1.2vh 2vh;
+  border-block: 0.9vh double var(--aqua);
+  background: none;
+  /* The rules are drawn from the left, a stretch at a time. */
+  animation: draw-across 0.3s steps(6) both;
+}
+@keyframes draw-across {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.boot-program h2 {
+  font: 700 4.4vh/1 var(--telop);
+}
+.boot-program h2 [lang='ja'] {
+  margin-inline-end: 0.3em;
+  font-size: 1.3em;
+  vertical-align: -0.08em;
+}
+.boot-program .eu-sync-plate {
+  font-size: 2.6vh;
+}
+.boot-program .eu-sync-plate i {
+  font-size: 1em;
+}
+.boot-checks {
+  display: grid;
+  align-content: space-evenly;
+}
+.boot-check {
+  display: grid;
+  grid-template-columns: 9.2em minmax(0, 1fr) 9.4em;
+  align-items: center;
+  gap: 0.4vh 2vh;
+  min-height: 9vh;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.boot-check strong {
+  font-size: 3.4vh;
+}
+.boot-check .eu-sync-plate {
+  justify-self: end;
+}
+.boot-program .eu-mtr-cells {
+  height: 2.6vh;
+}
+.boot-detail {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  color: var(--quiet);
+  font: 2.1vh/1.2 var(--readout);
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.boot-field {
+  grid-area: 2 / 2 / 3;
+  width: 100%;
+  height: 100%;
+}
+.boot-field path {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.boot-field path[data-lit] {
+  fill: var(--orange);
+  stroke: var(--orange);
+}
+.boot-field path[data-lit='core'] {
+  fill: var(--eu-mint);
+  stroke: var(--eu-mint);
+}
+.boot-load {
+  grid-area: 3 / 1 / 4 / 3;
+}
+.boot-load[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.boot-load h3 {
+  margin: 0 0 1vh;
+  font: 700 3vh/1 var(--telop);
+}
+.boot-program .boot-load .eu-mtr-cells {
+  height: 5vh;
+}
+.boot-countdown {
+  --cd-col: var(--orange);
+  grid-area: 4 / 1 / 5 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--rule);
+  padding: 1.4vh 2.4vh;
+}
+.boot-countdown[data-run] {
+  --cd-col: var(--eu-alert);
+  border-color: var(--eu-alert);
+}
+.boot-countdown svg {
+  height: 11vh;
+}
+.boot-countdown > span > [lang='ja'] {
+  display: block;
+  font-size: 2em;
+}
+/* Activation: hazard tape across the screen for the last third of a second. */
+.boot-run {
+  position: fixed;
+  inset: 34% 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-block: 5vh solid;
+  border-image: repeating-linear-gradient(-45deg, var(--orange) 0 3vh, var(--ink) 3vh 6vh) 40;
+  background: var(--ink);
+}
+.boot-run strong {
+  font: 700 15vh/1 var(--telop);
+}
+
+/* The frame and rules are plotted first. */
+.booting .monitor-frame {
+  stroke-dasharray: 3000;
+  animation: plot-frame 0.36s 5.8s steps(8) both;
+}
+@keyframes plot-frame {
+  from {
+    stroke-dashoffset: 3000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.booting .field-title path {
+  stroke-dasharray: 271;
+  animation: plot-rules 0.4s 6s steps(6) both;
+}
+.booting .field-title + .field-title path {
+  animation-delay: 6.3s;
+}
+@keyframes plot-rules {
+  from {
+    stroke-dashoffset: 271;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Drawn under the face and only needed while the face is being painted. */
+.core-outline {
+  display: none;
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2;
+}
+/* Each unit is outlined, painted from the top in bands, then labelled. */
+.booting .core {
+  --start: 6.1s;
+}
+.booting .core[aria-label='BALTHASAR-2'] {
+  --start: 6.7s;
+}
+.booting .core[aria-label='CASPER-3'] {
+  --start: 7.3s;
+}
+.booting .core-outline {
+  display: inline;
+  stroke-dasharray: 1300;
+  animation: plot-outline 0.4s var(--start) steps(9) both;
+}
+@keyframes plot-outline {
+  from {
+    stroke-dashoffset: 1300;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.booting .core-face {
+  animation: paint 0.42s calc(var(--start) + 0.4s) steps(9) both;
+}
+@keyframes paint {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.booting .core-name {
+  animation: appear 1ms calc(var(--start) + 0.84s) both;
+}
+
+/* Text arrives line by line. */
+.booting .panel-data text {
+  animation: appear 1ms 6.4s both;
+}
+.booting .panel-data text:nth-child(2) {
+  animation-delay: 6.65s;
+}
+.booting .panel-data text:nth-child(3) {
+  animation-delay: 6.95s;
+}
+.booting .panel-data text:nth-child(4) {
+  animation-delay: 7.2s;
+}
+.booting .panel-data text:nth-child(5) {
+  animation-delay: 7.5s;
+}
+.booting .field-title text {
+  animation: appear 1ms 7.8s both;
+}
+.booting .field-title + .field-title text {
+  animation-delay: 8s;
+}
+.booting .wiring {
+  animation: appear 1ms 8.25s both;
+}
+.booting .resolution {
+  animation: status-blink 0.36s 8.4s steps(1) both;
+}
+@keyframes status-blink {
+  0%,
+  50% {
+    visibility: hidden;
+  }
+  25%,
+  75%,
+  100% {
+    visibility: visible;
+  }
+}
+.booting .console {
+  animation: appear 1ms 8.6s both;
+}

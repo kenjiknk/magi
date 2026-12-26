@@ -254,6 +254,21 @@ export default function App() {
     warn('')
     update([])
   }
+  // The prompt remembers earlier proposals, as a shell does.
+  const recalled = useRef<{ list: string[]; at: number }>(undefined)
+  async function recall(step: 1 | -1) {
+    let memory = recalled.current
+    if (!memory) {
+      const entries = await window.magi.history('')
+      memory = { list: [...new Set(entries.map((entry) => entry.proposal))], at: -1 }
+    }
+    const at = Math.min(memory.at + step, memory.list.length - 1)
+    recalled.current = at < 0 ? undefined : { ...memory, at }
+    if (at === memory.at) return
+    reset()
+    edit(memory.list[at] ?? '')
+    restoreContext({ attachments: context.attachments })
+  }
   function view(entry: Decision) {
     reset()
     select(entry)
@@ -400,6 +415,11 @@ export default function App() {
               disabled={running || checking}
               value={proposal}
               onKeyDown={(event) => {
+                const arrow = { ArrowUp: 1, ArrowDown: -1 }[event.key] as 1 | -1 | undefined
+                if (arrow && (!proposal || recalled.current)) {
+                  event.preventDefault()
+                  void recall(arrow)
+                }
                 const sample = typingSample(event.nativeEvent)
                 if (!sample || !settings.volume) return
                 typingKeys.current.set(event.code, sample)
@@ -418,6 +438,7 @@ export default function App() {
               }}
               spellCheck={false}
               onChange={(e) => {
+                recalled.current = undefined
                 reset()
                 edit(e.target.value)
                 if (!branch) restoreContext({ attachments: context.attachments })

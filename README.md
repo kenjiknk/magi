@@ -137,7 +137,7 @@ The second vote is final. If a unit fails during review only, its first vote sta
 | Dark, dashed outline | Offline |
 
 The arrow between two units marks the latest reply. Select it to read the exchange. Select a unit to
-read its report.
+read its report or to change its model.
 
 ## 5. Subsystems
 
@@ -188,12 +188,19 @@ replaced with a WAV, MP3 or OGG file of up to 5 MB.
 
 **Requirements**
 
-- A Linux desktop
-- Node.js 24 with npm
+- A 64-bit Linux desktop
 - A Japanese serif typeface, such as Noto Serif CJK JP
 - At least one model interface from [section 9](#9-model-interfaces)
 
-**Step 1.** Obtain and start the system.
+**Step 1.** Obtain and start the system. Download the AppImage from the
+[latest release](https://github.com/kenjiknk/magi/releases/latest), then run:
+
+```sh
+chmod +x MAGI-x86_64.AppImage
+./MAGI-x86_64.AppImage
+```
+
+Or start it from source, with Node.js 24 and npm:
 
 ```sh
 git clone https://github.com/kenjiknk/magi
@@ -210,8 +217,11 @@ ollama pull qwen3:4b-instruct
 
 If Claude Code or Codex is already installed and signed in, nothing else is needed.
 
-**Step 3.** Press `F5`. The console lists every model it finds. Assign one to each unit, or assign one
-to MELCHIOR·1 and select **Use for all units**.
+**Step 3.** Press `F5`. The console finds every model that is ready and suggests one that runs on this
+computer. Keep it, or assign another to each unit from the list.
+
+![Settings: one list of models for each unit, and what was found on this computer](docs/settings.png)
+<sub>**Fig. 7.** Assignment of models.</sub>
 
 **Step 4.** Choose the decision rule and select **Save settings**.
 
@@ -247,7 +257,7 @@ Do not ask "A or B?". The units cannot tell which of the two a yes would mean.
 | `F4` or `Ctrl+H` | Decision log |
 | `F5` or `Ctrl+,` | Settings |
 | `F11` | Fullscreen |
-| `Ctrl+1` `Ctrl+2` `Ctrl+3` | Report of a unit |
+| `Ctrl+1` `Ctrl+2` `Ctrl+3` | Report and model of a unit |
 | `Esc` | Close a window or cancel the vote |
 
 ## 9. Model interfaces
@@ -278,6 +288,7 @@ votes may consume credit or count against account limits.
 
 | Symptom | Action |
 |---|---|
+| The AppImage does not start | Run it in a terminal. If it asks for FUSE, install FUSE or add `--appimage-extract-and-run`. If it reports the sandbox, your system blocks user namespaces: allow them for this file, or start MAGI from source. |
 | No models found | Start Ollama or the local server, then select **Search again** |
 | 通信途絶 on one unit | Open its report for the cause. The model may be too small for structured answers, or the token limit too low. |
 | Units always agree | Assign a larger model, or a different one to each unit |

@@ -2,8 +2,8 @@
 
 ## Quick start
 
-1. Press `F5`. The console lists the models it finds on this computer.
-2. Choose a model for each unit, or choose one and press **Use for all units**. Then save.
+1. Press `F5`. The console finds the models that are ready on this computer and suggests a free one.
+2. Keep it, or choose another for each unit. Then save.
 3. Type a proposal that can be answered with yes or no. End it with the question.
 4. Press `Enter`. The three units vote, and the result appears at the upper right.
 5. Press `F3` to read who decided, who disagreed and why.
@@ -22,7 +22,7 @@ Dr. Naoko Akagi copied her own personality into the MAGI and divided it in three
 | **BALTHASAR·2** | The mother | Those in her care, before any goal or number |
 | **CASPER·3** | The woman | Her own heart: love, desire and pride |
 
-Click a unit on the panel, or press `Ctrl+1`, `Ctrl+2` or `Ctrl+3`, to read its full report.
+Click a unit on the panel, or press `Ctrl+1`, `Ctrl+2` or `Ctrl+3`, to read its full report or change its model.
 
 ## Votes and results
 
@@ -72,6 +72,8 @@ The colour of a unit is its state: blue at rest, blinking green while it answers
 | Codex CLI | Hosted | Codex, installed and signed in |
 | OpenRouter | Hosted | An API key |
 
+One list holds every model that was found, grouped by where it runs. For OpenRouter, or a model that is not listed, choose **OpenRouter or another name…** in Settings.
+
 Each unit can use a different provider. Local units answer one after another, and hosted ones answer together. A vote makes three to six requests, and repeats each failed one once.
 
 Larger models keep the characters apart much better than small ones, which may also answer in English whatever the language of the proposal. Check **Log → Patterns**: units that nearly always agree add little to a vote.
@@ -88,7 +90,7 @@ Larger models keep the characters apart much better than small ones, which may a
 | `F4` or `Ctrl+H` | Log |
 | `F5` or `Ctrl+,` | Settings |
 | `F11` | Fullscreen |
-| `Ctrl+1` `Ctrl+2` `Ctrl+3` | Report of a unit |
+| `Ctrl+1` `Ctrl+2` `Ctrl+3` | Report and model of a unit |
 | `Esc` | Close a window, or cancel the vote |
 
 ## Privacy

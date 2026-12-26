@@ -45,7 +45,8 @@ export function summary(record: Decision) {
   const parts = [record.outcome.toUpperCase() + ' ' + tally.join('–')]
   if (carried.length && against.length)
     parts.push(names(against) + (against.length > 1 ? ' dissent' : ' dissents'))
-  if (conditional.length) parts.push(names(conditional) + ' on condition')
+  if (conditional.length && record.outcome === 'approved')
+    parts.push(names(conditional) + ' on condition')
   if (offline.length) parts.push(names(offline) + ' offline')
   return parts.join(' / ')
 }

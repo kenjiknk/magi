@@ -39,6 +39,12 @@ it('sums up who carried a vote, who dissented and who was silent', () => {
   expect(summary(decision('rejected', ['reject', 'offline', 'reject']))).toBe(
     'REJECTED 0–2 / BALTHASAR-2 offline',
   )
+  expect(summary(decision('approved', ['approve', 'conditional', 'approve']))).toBe(
+    'APPROVED 3–0 / BALTHASAR-2 on condition',
+  )
+  expect(summary(decision('rejected', ['conditional', 'reject', 'reject']))).toBe(
+    'REJECTED 1–2 / MELCHIOR-1 dissents',
+  )
   expect(summary(decision('deadlock', ['approve', 'reject', 'offline']))).toBe(
     'DEADLOCK 1–1 / CASPER-3 offline',
   )

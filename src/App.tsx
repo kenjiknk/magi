@@ -237,13 +237,18 @@ export default function App() {
     if (running) return deliberate(settings.volume)
   }, [running, settings.volume])
   useEffect(() => {
-    if (overlay !== undefined) modal.current?.showModal()
-    else modal.current?.close()
+    if (overlay === undefined) {
+      modal.current?.close()
+      return
+    }
+    modal.current?.showModal()
+    // Without this the browser selects the first button, which closes the window.
+    modal.current?.querySelector<HTMLElement>('[data-focus], h2')?.focus()
   }, [overlay])
   // The terminal is ready to type into as soon as the start-up ends.
   useEffect(() => {
-    if (boot === 'off') input.current?.focus()
-  }, [boot])
+    if (boot === 'off' && !running) input.current?.focus()
+  }, [boot, running])
   function reset() {
     select(undefined)
     warn('')
@@ -496,7 +501,7 @@ export default function App() {
         {overlay !== undefined && (
           <EvaShell className="dialog-stage">
             <header>
-              <h2 id="heading">
+              <h2 id="heading" tabIndex={-1}>
                 {typeof overlay === 'number' ? units[overlay].replace('-', '·') : titles[overlay][0]}{' '}
                 <span lang="ja">{typeof overlay === 'number' ? '個別報告' : titles[overlay][1]}</span>
               </h2>

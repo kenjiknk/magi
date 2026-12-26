@@ -244,6 +244,8 @@ nav {
   white-space: nowrap;
 }
 .output .error {
+  /* A cause that is cut off cannot be acted on. */
+  white-space: normal;
   color: var(--alert);
 }
 .motion .output .busy::after {
@@ -282,6 +284,9 @@ select {
 textarea {
   display: block;
   resize: none;
+  field-sizing: content;
+  min-height: 2lh;
+  max-height: 5lh;
   border: 0;
   outline: 0;
   padding: 0;
@@ -389,7 +394,7 @@ header {
 footer {
   justify-content: flex-end;
   min-height: 2.55rem;
-  font-size: 0.82rem;
+  font-size: max(0.82rem, 12px);
   gap: 0.4rem;
   border-bottom: 1px solid var(--line);
 }

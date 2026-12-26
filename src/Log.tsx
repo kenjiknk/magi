@@ -27,8 +27,9 @@ function Decisions({
   return (
     <>
       <input
-        autoFocus
-        placeholder="Search dilemmas…"
+        data-focus
+        aria-label="Search the log"
+        placeholder="Search proposals…"
         value={term}
         onChange={(e) => search(e.target.value)}
       />

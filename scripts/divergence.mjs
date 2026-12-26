@@ -1,6 +1,6 @@
 // Measures how differently the three units judge, with one model behind all of them.
 // Usage: node scripts/divergence.mjs [model] [provider]   (defaults: qwen3:4b-instruct ollama)
-import { consult, side, units } from '../desktop/council.mjs'
+import { consult, onDevice, side, units } from '../desktop/council.mjs'
 
 const [model = 'qwen3:4b-instruct', provider = 'ollama'] = process.argv.slice(2)
 const dilemmas = [
@@ -15,18 +15,19 @@ const dilemmas = [
 ]
 const votes = []
 for (const [n, proposal] of dilemmas.entries()) {
-  const row = []
-  for (const index of units.keys()) {
+  const vote = async (index) => {
     try {
       const signal = AbortSignal.timeout(180000)
-      row.push(
-        (await consult({ index, target: { provider, model }, proposal, limit: 768, signal })).vote,
-      )
+      return (await consult({ index, target: { provider, model }, proposal, limit: 768, signal })).vote
     } catch (error) {
-      row.push('failed')
       console.error(units[index] + ': ' + error.message)
+      return 'failed'
     }
   }
+  // As in a real vote, a model on this computer answers one unit at a time.
+  const row = []
+  if (onDevice({ provider })) for (const index of units.keys()) row.push(await vote(index))
+  else row.push(...(await Promise.all([...units.keys()].map(vote))))
   votes.push(row)
   console.log(String(n + 1).padStart(2), ...row.map((vote) => vote.padEnd(8)))
 }

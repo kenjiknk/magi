@@ -1,0 +1,152 @@
+/* The windows over the console, in the same hand as the Live Console. */
+dialog {
+  padding: 0 1.2rem 1.2rem;
+  border-width: 2px;
+  background: var(--ink);
+  width: min(56rem, 92vw);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.eu-shell.dialog-stage {
+  display: block;
+  min-height: 0;
+  background: none;
+  color: var(--orange);
+  font: 1rem/1.4 var(--readout);
+}
+.dialog-stage > header {
+  margin-bottom: 0.9rem;
+  padding-block: 0.55rem;
+  border-block: 5px double var(--aqua);
+  background: var(--ink);
+}
+dialog:has(.dialog-stage) {
+  padding-top: 0.8rem;
+}
+.dialog-stage :is(h2, h3) {
+  font-family: var(--telop);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.dialog-stage h2 {
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+.dialog-stage h2 [lang='ja'] {
+  margin-inline-start: 0.35em;
+}
+.dialog-stage h3 {
+  font-size: 1.2rem;
+}
+.dialog-stage h3 [lang='ja'] {
+  color: var(--quiet);
+  font-size: 0.85em;
+}
+.dialog-stage :is(button, label, strong) {
+  font-family: var(--telop);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.dialog-stage button {
+  padding: 0.45rem 0.8rem;
+}
+.dialog-stage :is(input, select, textarea) {
+  font-family: var(--readout);
+  letter-spacing: 0;
+}
+.dialog-stage :is(p, small) {
+  font-family: var(--readout);
+}
+.dialog-stage p strong {
+  margin-inline-end: 0.5em;
+  color: var(--orange);
+}
+.dialog-stage section {
+  border-color: var(--rule-soft);
+}
+.dialog-stage > nav,
+.segments {
+  display: flex;
+  gap: 0;
+}
+.dialog-stage > nav button + button,
+.segments button + button {
+  border-inline-start: 0;
+}
+.segments {
+  margin-block: 0.2rem 0.7rem;
+}
+.dialog-stage textarea {
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  text-indent: 0;
+}
+.dialog-stage [role='alert'],
+.dialog-stage [role='note'] {
+  color: var(--alert);
+}
+.dialog-stage .eu-table {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.dialog-stage .eu-table tbody th {
+  font-size: 1rem;
+  border-bottom: 1px solid var(--rule-soft);
+  background: none;
+}
+.dialog-stage .eu-table :is(th, td) {
+  padding: 0.4rem 0.7rem;
+}
+.dialog-stage .eu-table thead th {
+  font-size: 0.95rem;
+}
+.dialog-stage .eu-progress {
+  margin-block: 0.7rem;
+}
+.dialog-stage .eu-prog-head > * {
+  font-size: 0.95rem;
+  text-transform: none;
+}
+.entry time {
+  margin-inline-start: 0.7rem;
+  font-family: var(--readout);
+  letter-spacing: 0;
+}
+.dialog-stage .entry p {
+  margin-top: 0.4rem;
+  letter-spacing: 0;
+}
+.dialog-stage .entry:hover .eu-badge {
+  background: var(--ink);
+}
+.verdict-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: 0.9rem;
+  border: 1px solid var(--rule);
+  padding: 0.5rem 0.9rem;
+}
+.dialog-stage .verdict-head .eu-sync-ro {
+  padding: 0.2rem 0.8rem;
+}
+.dialog-stage .verdict-head .eu-sync-ro-k {
+  font-size: 0.95rem;
+}
+.dialog-stage .verdict-head .eu-sync-ro-v b {
+  font-size: 2rem;
+  color: inherit;
+}
+.dialog-stage .verdict-head .eu-sync-plate {
+  margin-inline-end: auto;
+  font-size: 1.7rem;
+}
+.dialog-stage .verdict-head .eu-sync-plate i {
+  font-size: 1.5rem;
+}
+.dialog-stage .verdict-risk {
+  color: var(--quiet);
+  padding-inline-start: 1.2rem;
+  border-inline-start: 2px solid var(--alert);
+}

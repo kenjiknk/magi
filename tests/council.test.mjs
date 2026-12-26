@@ -260,7 +260,7 @@ it('keeps the character and the unit’s priorities explicit during both rounds'
 
 it('requires disclosure consent for Codex and passes the unit prompt to its CLI adapter', async () => {
   const config = units.map(() => ({ provider: 'codex', model: 'gpt-5.6-luna' }))
-  expect(() => validate('Fictional choice', config, 512)).toThrow(/Codex/)
+  expect(() => validate('Fictional choice', config, 512)).toThrow(/hosted models/)
   expect(() => validate('Fictional choice', config, 512, true)).not.toThrow()
   const launch = vi.fn(async () => JSON.stringify(modelReport('character_takes_option')))
   const request = vi.fn()

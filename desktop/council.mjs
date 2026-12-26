@@ -1,4 +1,6 @@
+import { claudeModels, isClaudeModel, runClaude } from './claude.mjs'
 import { codexModels, isCodexModel, runCodex } from './codex.mjs'
+import { localModels, localServer } from './local.mjs'
 import { publicPreview, streamReport } from './stream.mjs'
 
 export const units = ['MELCHIOR-1', 'BALTHASAR-2', 'CASPER-3']
@@ -10,7 +12,9 @@ const directives = [
   'You hold Naoko as a mother. You put those in your care first: your child before all, then the young, the hurt and anyone who cannot protect themselves. You do not spend them for a goal, an order or a larger number, and you accept danger, blame and loss to keep them safe. You remember putting your work before your own daughter, and you will not do it again. A grown child is not yours to keep: you let her choose, even when it frightens you. When nobody in your care is at risk, you choose what is kindest to the people who must live with it. You are warm and immovable.',
   'You hold Naoko as a woman. You put your own heart first: whom you love, what you want and what your pride will not bear. You say yes to desire, to risk and to staying with the one you love, even against reason, orders and duty, and even against your own child. You say no to whatever would make you betray that love, share it, or be used and replaced. Numbers do not move you, and neither does what others expect of you. When love is not at stake, ask which choice you want for yourself, and take it. You are candid, proud and passionate.',
 ]
-const providers = ['ollama', 'openrouter', 'codex']
+const providers = ['ollama', 'local', 'openrouter', 'claude', 'codex']
+// Requests to these stay on this computer.
+export const onDevice = ({ provider }) => provider === 'ollama' || provider === 'local'
 const base = { ollama: 'http://127.0.0.1:11434/api', openrouter: 'https://openrouter.ai/api/v1' }
 const decisionVotes = {
   character_takes_option: 'approve',
@@ -47,13 +51,14 @@ export function validate(proposal, config, limit, consent = false) {
         !t.model.trim() ||
         t.model.length > 200 ||
         (t.provider === 'ollama' && /[:-]cloud$/i.test(t.model.trim())) ||
+        (t.provider === 'claude' && !isClaudeModel(t.model.trim())) ||
         (t.provider === 'codex' && !isCodexModel(t.model.trim())),
     )
   )
     throw Error('Choose a model for each unit. Ollama models must run locally.')
   if (!Number.isInteger(limit) || limit < 256 || limit > 4096) throw Error('Use 256–4,096 tokens.')
-  if (!consent && config.some((t) => t.provider !== 'ollama'))
-    throw Error('Confirm sharing this dilemma with OpenRouter or Codex before submitting.')
+  if (!consent && !config.every(onDevice))
+    throw Error('Confirm sharing this proposal with the hosted models before submitting.')
 }
 export function parseReport(raw) {
   let obj
@@ -75,10 +80,10 @@ export function parseReport(raw) {
   return { vote: decisionVotes[verdict], rationale, risk, condition }
 }
 async function requestResponse(provider, path, token, signal, request, body) {
-  if (!Object.hasOwn(base, provider)) throw Error('Unknown provider.')
+  const address = provider === 'local' ? await localServer(body.model, request) : base[provider]
   const headers = { 'Content-Type': 'application/json' }
   if (provider === 'openrouter' && token) headers.Authorization = 'Bearer ' + token
-  const response = await request(base[provider] + path, {
+  const response = await request(address + path, {
     headers,
     redirect: 'error',
     signal,
@@ -95,6 +100,8 @@ async function call(...args) {
 }
 export async function models(provider, token) {
   if (provider === 'codex') return codexModels()
+  if (provider === 'claude') return claudeModels()
+  if (provider === 'local') return localModels()
   const local = provider === 'ollama'
   const data = await call(
     provider,
@@ -105,7 +112,11 @@ export async function models(provider, token) {
   )
   return (
     local
-      ? data.models.filter((m) => !m.remote_host && !/[:-]cloud$/i.test(m.name)).map((m) => m.name)
+      ? data.models
+          .filter((m) => !m.remote_host && !/[:-]cloud$/i.test(m.name))
+          // Embedding models are downloaded too, but cannot answer.
+          .filter((m) => m.capabilities?.includes('completion') ?? true)
+          .map((m) => m.name)
       : data.data.filter((m) => m.supported_parameters?.includes('structured_outputs')).map((m) => m.id)
   ).sort()
 }
@@ -142,11 +153,11 @@ async function structured({
   limit,
   signal,
   request = fetch,
-  launch = runCodex,
+  launch = target.provider === 'claude' ? runClaude : runCodex,
   onText,
 }) {
   const timeout = AbortSignal.any([signal, AbortSignal.timeout(180000)])
-  if (target.provider === 'codex') {
+  if (target.provider === 'codex' || target.provider === 'claude') {
     return launch({ model: target.model, system, input, schema: output, signal: timeout, onText })
   }
   const local = target.provider === 'ollama'
@@ -162,7 +173,7 @@ async function structured({
       ? { format: output, options: { num_predict: limit, temperature: 0.2 } }
       : {
           max_tokens: limit,
-          provider: { require_parameters: true },
+          ...(target.provider === 'openrouter' && { provider: { require_parameters: true } }),
           response_format: {
             type: 'json_schema',
             json_schema: { name: 'report', strict: true, schema: output },
@@ -222,7 +233,7 @@ export async function consult({
   limit,
   signal,
   request = fetch,
-  launch = runCodex,
+  launch,
   onPreview,
 }) {
   let lastPreview = ''
@@ -375,7 +386,7 @@ export async function deliberate({
       })
     }
     const indices = [0, 1, 2]
-    const local = indices.filter((i) => config[i].provider === 'ollama')
+    const local = indices.filter((i) => onDevice(config[i]))
     const sequential = async () => {
       for (const i of local) await query(i)
     }

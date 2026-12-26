@@ -12,6 +12,7 @@ import { advance, deliberate, play, type SoundEvent } from './sound'
 import { playTypingSample, typingSample } from './typing-sound'
 import {
   defaults,
+  providers,
   units,
   roles,
   message,
@@ -108,12 +109,12 @@ export default function App() {
   const busy = useRef(false)
   const settings = profile.settings ?? defaults
   const config = record?.config ?? settings.config
-  const localCount = config.filter((c) => c.provider === 'ollama').length
-  const remoteProviders = settings.config.filter((unit) => unit.provider !== 'ollama')
+  const localCount = config.filter((c) => !providers[c.provider].hosted).length
+  const remoteProviders = settings.config.filter((unit) => providers[unit.provider].hosted)
   const remoteCount = remoteProviders.length
-  const remoteNames = [
-    ...new Set(remoteProviders.map((unit) => (unit.provider === 'codex' ? 'Codex' : 'OpenRouter'))),
-  ].join(' and ')
+  const remoteNames = [...new Set(remoteProviders.map((unit) => providers[unit.provider].name))].join(
+    ' and ',
+  )
   const round =
     record?.rounds.length ??
     (events.some((e) => e.round === 1) ? 2 : running ? 1 : events.length ? 1 : 0)
@@ -134,8 +135,7 @@ export default function App() {
   ).filter((report) => report.exchange)
   const latestReply = replies.at(-1)
   const checkProvider = settings.config[0].provider
-  const checkRemote =
-    checkProvider === 'ollama' ? '' : checkProvider === 'codex' ? 'Codex' : 'OpenRouter'
+  const checkRemote = providers[checkProvider].hosted ? providers[checkProvider].name : ''
   const directory = 'operator@magi:~/dilemma$'
   const close = () => {
     if (checking) void window.magi.cancel()
@@ -533,9 +533,10 @@ export default function App() {
             {overlay === 'consent' && (
               <>
                 <p>
-                  This vote sends your dilemma and any attached reference text to {remoteNames}. Up to{' '}
-                  {2 * remoteCount} requests may count against your balance or account limits. If units
-                  disagree, their first-round reports are shared with every configured model for review.
+                  This vote sends your proposal and any attached text to {remoteNames}. It makes up to{' '}
+                  {2 * remoteCount} requests, plus one repeat for each that fails, and they may count
+                  against your balance or account limits. If the units disagree, each model also receives
+                  the first reports of the others.
                 </p>
                 <button className="primary" onClick={() => submit(true)}>
                   Allow for this vote

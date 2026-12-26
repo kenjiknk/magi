@@ -9,7 +9,7 @@ export default [
     files: ['**/*.mjs', '**/*.cjs'],
     languageOptions: {
       globals: Object.fromEntries(
-        'document innerHeight innerWidth process __dirname require console Buffer fetch AbortController AbortSignal DOMException setTimeout clearTimeout atob btoa OfflineAudioContext BiquadFilterNode GainNode OscillatorNode StereoPannerNode'
+        'document innerHeight innerWidth process __dirname require console Buffer fetch AbortController AbortSignal DOMException setTimeout clearTimeout atob btoa Response OfflineAudioContext BiquadFilterNode GainNode OscillatorNode StereoPannerNode'
           .split(' ')
           .map((key) => [key, 'readonly']),
       ),

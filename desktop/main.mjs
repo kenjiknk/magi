@@ -14,6 +14,7 @@ import {
   cleanContext,
   deliberate,
   models,
+  onDevice,
   rules,
   validate,
   checkLocalModels,
@@ -87,8 +88,8 @@ async function boot() {
     if (!settings) throw Error('Configure all three units first.')
     const { limit } = settings
     validate(proposal, settings.config, limit, true)
-    if (!consent && config.some((unit) => unit.provider !== 'ollama'))
-      throw Error('Confirm sharing this dilemma and its context with the remote provider.')
+    if (!consent && !config.every(onDevice))
+      throw Error('Confirm sharing this proposal and its context with the hosted models.')
     if (!token && config.some((unit) => unit.provider === 'openrouter'))
       throw Error('Enter your OpenRouter key.')
     const control = new AbortController()

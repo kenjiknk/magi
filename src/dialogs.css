@@ -218,6 +218,72 @@ dialog:has(.dialog-stage nav) {
 .dialog-stage .spread {
   margin-top: 0.7rem;
 }
+/* The model list opens in place, so that a long one never leaves the window. */
+.picker .chosen {
+  flex: 1 1 16rem;
+  overflow: hidden;
+  padding-inline-end: 2.2rem;
+  background: conic-gradient(from -45deg at 50% 100%, var(--orange) 90deg, transparent 0) right 0.8rem
+    center / 0.8rem 0.45rem no-repeat;
+  color: var(--orange);
+  font-family: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+.picker small {
+  margin-inline-start: 0.6rem;
+  color: var(--aqua);
+}
+.picker .chosen:is(:hover, [aria-expanded='true']) {
+  background: var(--orange);
+  color: var(--ink);
+}
+.picker .chosen:is(:hover, [aria-expanded='true']) small {
+  color: inherit;
+}
+.dialog-stage .picker select {
+  padding-block: 0.35rem;
+}
+.dialog-stage .picker .effort {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+.choices {
+  margin-top: 0.4rem;
+  border: 1px solid var(--orange);
+}
+.dialog-stage .choices input {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.choices [role='listbox'] {
+  overflow-y: auto;
+  max-height: 15rem;
+  padding: 0.3rem 0;
+}
+.choices .group {
+  padding: 0.5rem 0.7rem 0.2rem;
+  color: var(--aqua);
+  font-size: 0.95rem;
+}
+.choices .hint {
+  padding: 0 0.7rem;
+}
+.choices [role='option'] {
+  padding: 0.3rem 0.7rem 0.3rem 1.4rem;
+  overflow-wrap: anywhere;
+}
+.choices [aria-selected='true'] {
+  background: var(--orange);
+  color: var(--ink);
+}
+.choices [aria-selected='true'] small {
+  color: inherit;
+}
 .unit-model {
   margin-bottom: 1rem;
 }

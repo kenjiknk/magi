@@ -13,6 +13,7 @@ const directives = [
   'You hold Naoko as a woman. You put your own heart first: whom you love, what you want and what your pride will not bear. You say yes to desire, to risk and to staying with the one you love, even against reason, orders and duty, and even against your own child. You say no to whatever would make you betray that love, share it, or be used and replaced. Numbers do not move you, and neither does what others expect of you. When love is not at stake, ask which choice you want for yourself, and take it. You are candid, proud and passionate.',
 ]
 const providers = ['ollama', 'local', 'openrouter', 'claude', 'codex']
+const programs = { claude: runClaude, codex: runCodex }
 // Requests to these stay on this computer.
 export const onDevice = ({ provider }) => provider === 'ollama' || provider === 'local'
 const base = { ollama: 'http://127.0.0.1:11434/api', openrouter: 'https://openrouter.ai/api/v1' }
@@ -52,7 +53,8 @@ export function validate(proposal, config, limit, consent = false) {
         t.model.length > 200 ||
         (t.provider === 'ollama' && /[:-]cloud$/i.test(t.model.trim())) ||
         (t.provider === 'claude' && !isClaudeModel(t.model.trim())) ||
-        (t.provider === 'codex' && !isCodexModel(t.model.trim())),
+        (t.provider === 'codex' && !isCodexModel(t.model.trim())) ||
+        (t.effort !== undefined && !/^[a-z]{2,12}$/.test(t.effort)),
     )
   )
     throw Error('Choose a model for each unit. Ollama models must run locally.')
@@ -110,15 +112,33 @@ export async function models(provider, token) {
     AbortSignal.timeout(12000),
     fetch,
   )
-  return (
-    local
-      ? data.models
+  const found = local
+    ? await Promise.all(
+        data.models
           .filter((m) => !m.remote_host && !/[:-]cloud$/i.test(m.name))
           // Embedding models are downloaded too, but cannot answer.
           .filter((m) => m.capabilities?.includes('completion') ?? true)
-          .map((m) => m.name)
-      : data.data.filter((m) => m.supported_parameters?.includes('structured_outputs')).map((m) => m.id)
-  ).sort()
+          .map(async (m) => ({
+            id: m.name,
+            efforts: m.capabilities?.includes('thinking') ? await thinking(m.name) : [],
+          })),
+      )
+    : data.data
+        .filter((m) => m.supported_parameters?.includes('structured_outputs'))
+        .map((m) => ({ id: m.id, efforts: m.reasoning?.supported_efforts ?? [] }))
+  return found.sort((a, b) => (a.id < b.id ? -1 : 1))
+}
+// Some models only think or do not. Others name their levels.
+async function thinking(model) {
+  let values
+  try {
+    const info = await call('ollama', '/show', undefined, AbortSignal.timeout(5000), fetch, { model })
+    values = info.thinking?.values
+  } catch {
+    // The switch below works for every model that can think.
+  }
+  const names = (values ?? [false, true]).map((v) => (v === false ? 'off' : v === true ? 'on' : v))
+  return names.length > 1 ? names : []
 }
 export function cleanContext(context) {
   if (context === undefined) return undefined
@@ -153,12 +173,24 @@ async function structured({
   limit,
   signal,
   request = fetch,
-  launch = target.provider === 'claude' ? runClaude : runCodex,
+  launch = programs[target.provider],
   onText,
 }) {
-  const timeout = AbortSignal.any([signal, AbortSignal.timeout(180000)])
-  if (target.provider === 'codex' || target.provider === 'claude') {
-    return launch({ model: target.model, system, input, schema: output, signal: timeout, onText })
+  const { effort } = target
+  const quick = !effort || ['off', 'none', 'minimal', 'low'].includes(effort)
+  const timeout = AbortSignal.any([signal, AbortSignal.timeout(quick ? 180000 : 600000)])
+  // The thoughts count towards the same limit as the answer.
+  const room = limit + (!effort || ['off', 'none'].includes(effort) ? 0 : quick ? 4096 : 16384)
+  if (programs[target.provider]) {
+    return launch({
+      model: target.model,
+      effort,
+      system,
+      input,
+      schema: output,
+      signal: timeout,
+      onText,
+    })
   }
   const local = target.provider === 'ollama'
   const messages = [
@@ -170,10 +202,17 @@ async function structured({
     messages,
     stream: !!onText,
     ...(local
-      ? { format: output, options: { num_predict: limit, temperature: 0.2 } }
+      ? {
+          format: output,
+          options: { num_predict: room, temperature: 0.2 },
+          ...(effort && { think: { on: true, off: false }[effort] ?? effort }),
+        }
       : {
-          max_tokens: limit,
-          ...(target.provider === 'openrouter' && { provider: { require_parameters: true } }),
+          max_tokens: room,
+          ...(target.provider === 'openrouter' && {
+            provider: { require_parameters: true },
+            ...(effort && { reasoning: { effort } }),
+          }),
           response_format: {
             type: 'json_schema',
             json_schema: { name: 'report', strict: true, schema: output },

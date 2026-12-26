@@ -5,7 +5,7 @@ import { PassThrough } from 'node:stream'
 import { expect, it, vi } from 'vitest'
 import { claudeModels, isClaudeModel, runClaude } from '../desktop/claude.mjs'
 import { localModels, localServer } from '../desktop/local.mjs'
-import { onDevice } from '../desktop/council.mjs'
+import { consult, onDevice } from '../desktop/council.mjs'
 
 function cli(lines, failure) {
   return vi.fn(() => {
@@ -66,7 +66,7 @@ it('finds models on local servers and never asks another computer', async () => 
     if (url.includes(':8080/')) return new Response('<html>')
     throw Error('Connection refused')
   })
-  expect(await localModels(request)).toEqual(['gemma'])
+  expect(await localModels(request)).toEqual([{ id: 'gemma', efforts: [] }])
   expect(await localServer('gemma', request)).toBe('http://127.0.0.1:1234/v1')
   await expect(localServer('llama', request)).rejects.toThrow(/offers llama/)
   expect(request.mock.calls.every(([url]) => url.startsWith('http://127.0.0.1:'))).toBe(true)
@@ -74,4 +74,35 @@ it('finds models on local servers and never asks another computer', async () => 
   expect(
     ['ollama', 'local', 'claude', 'codex', 'openrouter'].map((provider) => onDevice({ provider })),
   ).toEqual([true, true, false, false, false])
+})
+
+it('sends the chosen effort in the form each provider expects', async () => {
+  const answer = JSON.stringify({
+    rationale: 'I stay.',
+    risk: 'Time.',
+    condition: 'None.',
+    verdict: 'character_takes_option',
+  })
+  const sent = async (target) => {
+    const request = vi.fn(async () =>
+      Response.json({ message: { content: answer }, choices: [{ message: { content: answer } }] }),
+    )
+    const { signal } = new AbortController()
+    await consult({ target, index: 0, proposal: 'Stay?', limit: 1024, signal, request })
+    return { url: request.mock.calls[0][0], ...JSON.parse(request.mock.calls[0][1].body) }
+  }
+  const ollama = { provider: 'ollama', model: 'small' }
+  expect(await sent(ollama)).not.toHaveProperty('think')
+  expect(await sent({ ...ollama, effort: 'off' })).toMatchObject({ think: false })
+  const thinking = await sent({ ...ollama, effort: 'on' })
+  expect(thinking.think).toBe(true)
+  // Thoughts must not use up the room of the answer.
+  expect(thinking.options.num_predict).toBeGreaterThan(1024)
+  expect(await sent({ provider: 'openrouter', model: 'a/b', effort: 'high' })).toMatchObject({
+    reasoning: { effort: 'high' },
+  })
+  const launch = cli([{ type: 'result', structured_output: {} }])
+  await runClaude({ ...spec(), effort: 'max', launch })
+  const args = launch.mock.calls[0][1]
+  expect(args[args.indexOf('--effort') + 1]).toBe('max')
 })

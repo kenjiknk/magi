@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { createInterface } from 'node:readline'
 
+const levels = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max']
 const exec = promisify(execFile)
 const modelId = /^[a-z0-9][a-z0-9.-]{0,79}$/i
 export const isCodexModel = (model) => typeof model === 'string' && modelId.test(model)
@@ -18,13 +19,19 @@ export async function codexModels() {
     const catalog = JSON.parse(stdout)
     return catalog.models
       .filter((row) => row.visibility === 'list' && isCodexModel(row.slug))
-      .map((row) => row.slug)
+      .map((row) => ({
+        id: row.slug,
+        // The other levels hand work to more agents, which a vote does not allow.
+        efforts: (row.supported_reasoning_levels ?? [])
+          .map((level) => level.effort)
+          .filter((effort) => levels.includes(effort)),
+      }))
   } catch {
     throw Error('The Codex CLI model catalog could not be loaded. Check that Codex CLI is installed.')
   }
 }
 
-export async function runCodex({ model, system, input, schema, signal, onText }) {
+export async function runCodex({ model, effort = 'low', system, input, schema, signal, onText }) {
   if (!isCodexModel(model)) throw Error('Enter a valid Codex CLI model ID.')
   const sandboxDir = await mkdtemp(join(tmpdir(), 'magi-codex-'))
   try {
@@ -54,7 +61,7 @@ export async function runCodex({ model, system, input, schema, signal, onText })
       '-c',
       'web_search="disabled"',
       '-c',
-      'model_reasoning_effort="low"',
+      'model_reasoning_effort=' + JSON.stringify(effort),
       '-c',
       'developer_instructions=' + JSON.stringify(system),
       '--model',
@@ -73,7 +80,6 @@ export async function runCodex({ model, system, input, schema, signal, onText })
     const subprocess = exec('codex', args, {
       cwd: sandboxDir,
       signal,
-      timeout: 180000,
       maxBuffer: 262144,
     })
     subprocess.child.stdin.on('error', () => {

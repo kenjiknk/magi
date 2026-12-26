@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { EvaStatusPlate } from './components/evangelion/sync/status-plate'
-import { installed, ModelPicker, useInstalledModels } from './ModelPicker'
+import { ModelPicker, useModels } from './ModelPicker'
 import {
   defaults,
   providers,
@@ -9,66 +9,12 @@ import {
   sounds,
   message,
   type Profile,
-  type Provider,
+  type Target,
   type Rule,
 } from './types'
 import { ruleNames } from './verdict'
 
 import { play } from './sound'
-
-const families = {
-  All: /./,
-  Gemini: /^google\/gemini-/,
-  Claude: /^anthropic\/claude-/,
-  Codex: /^openai\/.*codex/,
-}
-type Family = keyof typeof families
-
-function ModelCatalog({
-  unit,
-  models,
-  model,
-  provider,
-  choose,
-}: {
-  unit: string
-  models: string[]
-  model: string
-  provider: Provider
-  choose: (model: string) => void
-}) {
-  const [family, setFamily] = useState<Family>('All')
-  const available = provider === 'openrouter' ? models.filter((id) => families[family].test(id)) : models
-  return (
-    <div className="row model-catalog">
-      {provider === 'openrouter' && (
-        <select
-          aria-label={unit + ' model family'}
-          value={family}
-          onChange={(event) => setFamily(event.target.value as Family)}
-        >
-          {Object.keys(families).map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-      )}
-      <select
-        aria-label={unit + ' catalog model'}
-        value={available.includes(model) ? model : ''}
-        onChange={(event) => {
-          if (event.target.value) choose(event.target.value)
-        }}
-      >
-        <option value="" disabled>
-          {available.length ? 'Choose a model…' : 'No models in this list'}
-        </option>
-        {available.map((id) => (
-          <option key={id}>{id}</option>
-        ))}
-      </select>
-    </div>
-  )
-}
 
 export function Configuration({
   profile,
@@ -79,20 +25,17 @@ export function Configuration({
   change: (value: Profile) => void
   close: () => void
 }) {
-  const { catalog, faults, detect } = useInstalledModels()
+  const { catalog, faults, detect, ask, asked } = useModels(profile)
   const [edited, set] = useState(profile.settings ?? defaults)
   // On the first visit a model that costs nothing is already chosen, if there is one.
   const free = (['ollama', 'local'] as const).find((provider) => catalog[provider]?.length)
   const suggested = !profile.settings && !!free && edited.config === defaults.config
   const draft = suggested
-    ? { ...edited, config: units.map(() => ({ provider: free, model: catalog[free]![0] })) }
+    ? { ...edited, config: units.map(() => ({ provider: free, model: catalog[free]![0].id })) }
     : edited
   const [key, setKey] = useState('')
   const [forget, setForget] = useState(false)
   const [info, note] = useState('')
-  const [openRouter, list] = useState<string[]>()
-  // Units whose model is written by hand.
-  const [typed, type] = useState<number[]>([])
   const [busy, wait] = useState(false)
   const unsaved =
     !!key || forget || JSON.stringify(draft) !== JSON.stringify(profile.settings ?? defaults)
@@ -108,8 +51,10 @@ export function Configuration({
       wait(false)
     }
   }
-  const update = (i: number, provider: Provider, model: string) =>
-    set({ ...draft, config: draft.config.map((old, n) => (n === i ? { provider, model } : old)) })
+  const update = (i: number, unit: Target) =>
+    set({ ...draft, config: draft.config.map((old, n) => (n === i ? unit : old)) })
+  const given = { key: key || undefined }
+  const shown = [...asked, ...(['openrouter'] as const).filter((name) => catalog[name] || faults[name])]
   return (
     <>
       <nav>
@@ -129,78 +74,23 @@ export function Configuration({
       <fieldset disabled={busy}>
         {tab === 'Units' ? (
           <>
-            {draft.config.map(({ provider, model }, i) => (
+            {draft.config.map((unit, i) => (
               <section key={i}>
                 <h3>
                   {units[i]} <small>{roles[i]}</small>
                 </h3>
-                {provider === 'openrouter' || typed.includes(i) ? (
-                  <div className="row">
-                    <select
-                      aria-label={units[i] + ' provider'}
-                      value={provider}
-                      onChange={(e) => update(i, e.target.value as Provider, '')}
-                    >
-                      {Object.entries(providers).map(([id, { name }]) => (
-                        <option key={id} value={id}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      aria-label={units[i] + ' model'}
-                      placeholder="Model ID"
-                      value={model}
-                      onChange={(e) => update(i, provider, e.target.value)}
-                    />
-                    {provider === 'openrouter' && (
-                      <button
-                        onClick={() =>
-                          action(async () => {
-                            const options = await window.magi.models(provider, key)
-                            list(options)
-                            note(options.length + ' compatible models available.')
-                          })
-                        }
-                      >
-                        List models
-                      </button>
-                    )}
-                    <button
-                      onClick={() => {
-                        type(typed.filter((unit) => unit !== i))
-                        if (provider === 'openrouter') update(i, 'ollama', '')
-                      }}
-                    >
-                      Back to list
-                    </button>
-                  </div>
-                ) : (
-                  <ModelPicker
-                    unit={units[i]}
-                    target={{ provider, model }}
-                    catalog={catalog}
-                    choose={(next) => update(i, next.provider, next.model)}
-                    other={{ label: 'OpenRouter or another name…', pick: () => type([...typed, i]) }}
-                  />
-                )}
-                {provider === 'openrouter' && !!openRouter?.length && (
-                  <ModelCatalog
-                    unit={units[i]}
-                    models={openRouter}
-                    model={model}
-                    provider={provider}
-                    choose={(selected) => update(i, provider, selected)}
-                  />
-                )}
+                <ModelPicker
+                  index={i}
+                  unit={units[i]}
+                  target={unit}
+                  catalog={catalog}
+                  choose={(next) => update(i, next)}
+                />
                 {i === 0 && (
                   <button
                     className="spread"
-                    disabled={!model.trim()}
-                    onClick={() => {
-                      set({ ...draft, config: units.map(() => ({ provider, model })) })
-                      type(typed.includes(0) ? [0, 1, 2] : [])
-                    }}
+                    disabled={!unit.model}
+                    onClick={() => set({ ...draft, config: units.map(() => unit) })}
                   >
                     Use for all units
                   </button>
@@ -209,10 +99,10 @@ export function Configuration({
             ))}
             <section>
               <h3>
-                Found on this computer <span lang="ja">検出</span>
+                Models found <span lang="ja">検出</span>
               </h3>
               <div className="detected">
-                {installed.map((provider) => {
+                {shown.map((provider) => {
                   const found = catalog[provider]
                   const count = found?.length ?? 0
                   return (
@@ -228,7 +118,7 @@ export function Configuration({
                   )
                 })}
               </div>
-              {installed.map(
+              {shown.map(
                 (provider) =>
                   faults[provider] && (
                     <p key={provider} className="hint">
@@ -236,7 +126,7 @@ export function Configuration({
                     </p>
                   ),
               )}
-              <button onClick={detect}>Search again</button>
+              <button onClick={() => detect(given)}>Search again</button>
             </section>
             <section>
               <h3>
@@ -270,6 +160,7 @@ export function Configuration({
                   }
                   value={key}
                   onChange={(e) => setKey(e.target.value)}
+                  onBlur={() => key && ask('openrouter', key)}
                 />
               </label>
               <label>

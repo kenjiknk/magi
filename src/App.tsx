@@ -8,7 +8,7 @@ import { EvaShell } from './components/evangelion/shell'
 import { Deliberation, type DeliberationTab } from './Deliberation'
 import { Log } from './Log'
 import { Manual } from './Manual'
-import { ModelPicker, useInstalledModels } from './ModelPicker'
+import { ModelPicker, useModels } from './ModelPicker'
 import { EvaStatusPlate } from './components/evangelion/sync/status-plate'
 import { ruleOf, summary, voteKanji } from './verdict'
 import { advance, deliberate, play, type SoundEvent } from './sound'
@@ -34,15 +34,13 @@ function UnitModel({
   profile,
   change,
   busy,
-  openSettings,
 }: {
   index: number
   profile: Profile
   change: (value: Profile) => void
   busy: boolean
-  openSettings: () => void
 }) {
-  const { catalog } = useInstalledModels()
+  const { catalog } = useModels(profile)
   const [status, note] = useState('')
   const settings = profile.settings ?? defaults
   return (
@@ -51,11 +49,11 @@ function UnitModel({
         Model <span lang="ja">思考基盤</span>
       </h3>
       <ModelPicker
+        index={index}
         unit={units[index]}
         target={settings.config[index]}
         catalog={catalog}
         disabled={busy}
-        other={{ label: 'More options in Settings…', pick: openSettings }}
         choose={async (chosen) => {
           // Before the first save the other units have no model yet, so they start with this one.
           const config = settings.config.map((unit, i) => (i === index || !unit.model ? chosen : unit))
@@ -638,13 +636,7 @@ export default function App() {
             )}
             {typeof overlay === 'number' && (
               <>
-                <UnitModel
-                  index={overlay}
-                  profile={profile}
-                  change={change}
-                  busy={running}
-                  openSettings={() => show('settings')}
-                />
+                <UnitModel index={overlay} profile={profile} change={change} busy={running} />
                 <Analysis
                   index={overlay}
                   model={config[overlay].model}

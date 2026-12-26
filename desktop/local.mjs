@@ -8,6 +8,10 @@ const ports = {
   5001: 'KoboldCpp',
 }
 
+// A server does not say which effort levels a model has. Embedding models cannot answer.
+const answering = (ids) =>
+  [...new Set(ids)].filter((id) => !/embed/i.test(id)).map((id) => ({ id, efforts: [] }))
+
 async function servers(request) {
   const found = await Promise.all(
     Object.keys(ports).map(async (port) => {
@@ -32,8 +36,7 @@ export async function localModels(request = fetch) {
   const found = await servers(request)
   if (!found.length)
     throw Error('No local server is running. Start one in ' + Object.values(ports).join(', ') + '.')
-  // Embedding models cannot answer.
-  return [...new Set(found.flatMap((server) => server.models))].filter((id) => !/embed/i.test(id))
+  return answering(found.flatMap((server) => server.models))
 }
 
 export async function localServer(model, request = fetch) {

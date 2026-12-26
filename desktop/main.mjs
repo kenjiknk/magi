@@ -116,7 +116,11 @@ async function boot() {
     save(value, newKey) {
       const { config, limit, rule, crt, motion, volume } = value
       const clean = {
-        config: config.map(({ provider, model }) => ({ provider, model: model.trim() })),
+        config: config.map(({ provider, model, effort }) => ({
+          provider,
+          model: model.trim(),
+          ...(effort && { effort }),
+        })),
         limit,
         rule: rules.includes(rule) ? rule : rules[0],
         crt,

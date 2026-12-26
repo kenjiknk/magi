@@ -18,7 +18,8 @@ export const providers: Record<Provider, { name: string; hosted: boolean }> = {
   codex: { name: 'Codex CLI', hosted: true },
   openrouter: { name: 'OpenRouter', hosted: true },
 }
-export type Target = { provider: Provider; model: string }
+export type Model = { id: string; efforts: string[] }
+export type Target = { provider: Provider; model: string; effort?: string }
 export type Rule = 'majority' | 'unanimous'
 export type Settings = {
   config: Target[]
@@ -120,7 +121,7 @@ declare global {
       start(proposal: string, consent: boolean, options?: DilemmaOptions): Promise<Decision | null>
       clarify(proposal: string, consent: boolean, context: Context): Promise<string | null>
       cancel(): Promise<void>
-      models(provider: Provider, key?: string): Promise<string[]>
+      models(provider: Provider, given?: string): Promise<Model[]>
       fullscreen(): Promise<void>
       listen(handler: (event: Update) => void): () => void
       sound(event: string): Promise<Uint8Array>

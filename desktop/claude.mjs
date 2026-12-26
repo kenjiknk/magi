@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline'
 
 // The CLI has no command that lists models. These names always point to the latest of each family.
 const aliases = ['haiku', 'sonnet', 'opus', 'fable']
+const efforts = ['low', 'medium', 'high', 'xhigh', 'max']
 export const isClaudeModel = (model) =>
   typeof model === 'string' && /^[a-z0-9][a-z0-9.[\]-]{0,79}$/i.test(model)
 
@@ -20,12 +21,23 @@ export function claudeModels(launch = spawn) {
   return new Promise((resolve, reject) => {
     const child = launch('claude', ['--version'], { env: env(), stdio: 'ignore', timeout: 10000 })
     child.on('error', () => reject(Error(missing)))
-    child.on('close', (code) => (code === 0 ? resolve(aliases) : reject(Error(missing))))
+    child.on('close', (code) =>
+      code === 0 ? resolve(aliases.map((id) => ({ id, efforts }))) : reject(Error(missing)),
+    )
   })
 }
 
 // One answer from the signed-in CLI, without its tools, saved sessions or the operator's own setup.
-export async function runClaude({ model, system, input, schema, signal, onText, launch = spawn }) {
+export async function runClaude({
+  model,
+  effort = 'low',
+  system,
+  input,
+  schema,
+  signal,
+  onText,
+  launch = spawn,
+}) {
   if (!isClaudeModel(model)) throw Error('Enter a valid Claude CLI model name.')
   signal.throwIfAborted()
   const folder = await mkdtemp(join(tmpdir(), 'magi-claude-'))
@@ -41,7 +53,7 @@ export async function runClaude({ model, system, input, schema, signal, onText, 
     '--tools',
     '',
     '--effort',
-    'low',
+    effort,
     '--system-prompt',
     system,
     '--json-schema',

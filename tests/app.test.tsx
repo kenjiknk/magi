@@ -164,59 +164,61 @@ it('confirms before sending a saved local proposal to a remote configuration', a
   await act(async () => root.unmount())
 })
 
-it('filters the remote catalog per unit and saves three independent model selections', async () => {
+it('searches every list, keeps effort and saves three independent models', async () => {
   const root = createRoot(document.body)
-  const config = Array.from({ length: 3 }, () => ({ provider: 'openrouter', model: '' }))
-  const settings = { config, limit: 1024, crt: true, motion: true, volume: 0 }
-  const modelIds = [
-    'google/gemini-3-flash-preview',
-    'anthropic/claude-sonnet-4.6',
-    'openai/gpt-5.3-codex',
-  ]
-  const families = ['Gemini', 'Claude', 'Codex']
-  const unitNames = ['MELCHIOR-1', 'BALTHASAR-2', 'CASPER-3']
-  const save = vi.fn(async () => ({ settings, sounds: [] }))
+  const config = Array.from({ length: 3 }, () => ({ provider: 'ollama', model: 'small' }))
+  const settings = { config, limit: 1024, rule: 'majority', crt: true, motion: false, volume: 0 }
+  const save = vi.fn(async (settings) => ({ settings, sounds: [], key: true }))
+  const lists: Record<string, unknown> = {
+    openrouter: [
+      { id: 'google/gemini-3-flash', efforts: ['low', 'high'] },
+      { id: 'anthropic/claude-haiku', efforts: [] },
+    ],
+    codex: [{ id: 'gpt-6', efforts: ['max'] }],
+  }
   Object.assign(window, {
     magi: {
-      load: async () => ({ settings, sounds: [] }),
+      load: async () => ({ settings, sounds: [], key: true }),
       listen: () => vi.fn(),
+      models: async (provider: string) => lists[provider] ?? [],
       save,
-      models: async () => [...modelIds, 'openai/gpt-5'],
     },
   })
-  try {
-    await act(async () => root.render(<App />))
-    await act(async () =>
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: ',', ctrlKey: true })),
-    )
-    const firstList = [...document.querySelectorAll('button')].find(
-      (button) => button.textContent === 'List models',
-    )!
-    await act(async () => firstList.click())
-    async function select(label: string, value: string) {
-      const field = document.querySelector<HTMLSelectElement>('select[aria-label="' + label + '"]')!
-      await act(async () => {
-        field.value = value
-        field.dispatchEvent(new Event('change', { bubbles: true }))
-      })
-      return field
-    }
-    for (const [index, unit] of unitNames.entries()) {
-      await select(unit + ' model family', families[index])
-      const chosen = await select(unit + ' catalog model', modelIds[index])
-      expect([...chosen.options].map((option) => option.value)).toEqual(['', modelIds[index]])
-    }
-    const saveButton = [...document.querySelectorAll('button')].find(
-      (button) => button.textContent === 'Save settings',
-    )!
-    await act(async () => saveButton.click())
-    expect(save).toHaveBeenCalledWith(
-      { ...settings, config: modelIds.map((model) => ({ provider: 'openrouter', model })) },
-      undefined,
-    )
-  } finally {
-    await act(async () => root.unmount())
-  }
+  await act(async () => root.render(<App />))
+  await key({ key: 'F5' })
+  await act(async () => button('MELCHIOR-1 model').click())
+  await type('Search models for MELCHIOR-1', 'gemini openrouter')
+  const options = [...document.querySelectorAll('[role=option]')]
+  expect(options.map((option) => option.textContent)).toEqual(['google/gemini-3-flash'])
+  await act(async () =>
+    document
+      .querySelector('.choices input')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })),
+  )
+  await choose('MELCHIOR-1 effort', 'high')
+  await pick('BALTHASAR-2', 'codex/gpt-6')
+  // An older name that no list has.
+  await act(async () => button('CASPER-3 model').click())
+  await type('Search models for CASPER-3', 'claude-opus-4')
+  await act(async () =>
+    document.querySelector<HTMLElement>('[data-value="claude/claude-opus-4"]')!.click(),
+  )
+  const first = { provider: 'openrouter', model: 'google/gemini-3-flash', effort: 'high' }
+  await act(async () =>
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Save settings')!.click(),
+  )
+  expect(save).toHaveBeenCalledWith(
+    {
+      ...settings,
+      config: [
+        first,
+        { provider: 'codex', model: 'gpt-6' },
+        { provider: 'claude', model: 'claude-opus-4' },
+      ],
+    },
+    undefined,
+  )
+  await act(async () => root.unmount())
 })
 
 it('plays Bucklespring press and release sounds only for proposal typing', async () => {
@@ -285,8 +287,8 @@ it('recalls earlier proposals with the arrows and lists installed models at once
       listen: () => vi.fn(),
       history: async () => ['Second?', 'First?', 'First?'].map((proposal) => ({ proposal })),
       models: async (provider: string) => {
-        if (provider === 'claude') return ['haiku', 'opus']
-        if (provider === 'ollama') return ['small', 'large']
+        if (provider === 'claude') return named('haiku', 'opus')
+        if (provider === 'ollama') return named('small', 'large')
         throw Error(provider + ' is missing.')
       },
     },
@@ -318,16 +320,29 @@ const choose = async (label: string, value: string) => {
 }
 const key = (options: KeyboardEventInit) =>
   act(async () => void window.dispatchEvent(new KeyboardEvent('keydown', options)))
+const button = (label: string) =>
+  document.querySelector<HTMLButtonElement>('button[aria-label="' + label + '"]')!
+const type = (label: string, text: string) =>
+  act(async () => {
+    const input = document.querySelector<HTMLInputElement>('input[aria-label="' + label + '"]')!
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, text)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+const pick = async (unit: string, value: string) => {
+  await act(async () => button(unit + ' model').click())
+  await act(async () => document.querySelector<HTMLElement>('[data-value="' + value + '"]')!.click())
+}
+const named = (...ids: string[]) => ids.map((id) => ({ id, efforts: [] as string[] }))
 const machine = async (provider: string) => {
-  if (provider === 'claude') return ['haiku']
-  if (provider === 'ollama') return ['small', 'large']
+  if (provider === 'claude') return [{ id: 'haiku', efforts: ['low', 'max'] }]
+  if (provider === 'ollama') return named('small', 'large')
   throw Error(provider + ' is missing.')
 }
 
 it('suggests a free model on the first visit, and never a hosted one', async () => {
   for (const [models, value] of [
-    [machine, 'ollama/small'],
-    [async (provider: string) => (provider === 'claude' ? ['haiku'] : []), ''],
+    [machine, 'small Ollama'],
+    [async (provider: string) => (provider === 'claude' ? named('haiku') : []), 'Choose a model…'],
   ] as const) {
     const root = createRoot(document.body)
     Object.assign(window, {
@@ -335,8 +350,8 @@ it('suggests a free model on the first visit, and never a hosted one', async () 
     })
     await act(async () => root.render(<App />))
     await key({ key: 'F5' })
-    const lists = [...document.querySelectorAll<HTMLSelectElement>('select.model')]
-    expect(lists.map((list) => list.value)).toEqual([value, value, value])
+    const chosen = [...document.querySelectorAll('.chosen')]
+    expect(chosen.map((button) => button.textContent)).toEqual([value, value, value])
     await act(async () => root.unmount())
   }
 })
@@ -351,7 +366,7 @@ it('changes the model of one unit from the panel and leaves the others alone', a
   })
   await act(async () => root.render(<App />))
   await key({ key: '3', ctrlKey: true })
-  await choose('CASPER-3 model', 'claude/haiku')
+  await pick('CASPER-3', 'claude/haiku')
   expect(save).toHaveBeenCalledWith({
     ...settings,
     config: [config[0], config[1], { provider: 'claude', model: 'haiku' }],

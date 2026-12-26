@@ -70,7 +70,12 @@ it('requests consent on mixed votes, renders the result and shows both reports',
     ],
   }))
   Object.assign(window, {
-    magi: { load: async () => ({ settings: { config }, sounds: [] }), listen: () => vi.fn(), start },
+    magi: {
+      load: async () => ({ settings: { config }, sounds: [] }),
+      models: async () => [],
+      listen: () => vi.fn(),
+      start,
+    },
   })
   await act(async () => root.render(<App />))
   const input = document.querySelector('textarea')!
@@ -298,8 +303,33 @@ it('recalls earlier proposals with the arrows and lists installed models at once
   expect(seen).toEqual(['Second?', 'First?', 'First?', 'Second?', ''])
   await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F5' })))
   const found = document.querySelector('.detected')!.textContent
-  expect(found).toContain('small, large')
-  expect(found).toContain('haiku, opus')
-  expect(found).toContain('codex is missing.')
+  expect(found).toContain('Ollama 2')
+  expect(found).toContain('Claude CLI 2')
+  expect(document.querySelector('dialog')!.textContent).toContain('codex is missing.')
   await act(async () => root.unmount())
+})
+
+const key = (options: KeyboardEventInit) =>
+  act(async () => void window.dispatchEvent(new KeyboardEvent('keydown', options)))
+const machine = async (provider: string) => {
+  if (provider === 'claude') return ['haiku']
+  if (provider === 'ollama') return ['small', 'large']
+  throw Error(provider + ' is missing.')
+}
+
+it('suggests a free model on the first visit, and never a hosted one', async () => {
+  for (const [models, value] of [
+    [machine, 'ollama/small'],
+    [async (provider: string) => (provider === 'claude' ? ['haiku'] : []), ''],
+  ] as const) {
+    const root = createRoot(document.body)
+    Object.assign(window, {
+      magi: { load: async () => ({ sounds: [] }), listen: () => vi.fn(), models },
+    })
+    await act(async () => root.render(<App />))
+    await key({ key: 'F5' })
+    const lists = [...document.querySelectorAll<HTMLSelectElement>('select.model')]
+    expect(lists.map((list) => list.value)).toEqual([value, value, value])
+    await act(async () => root.unmount())
+  }
 })

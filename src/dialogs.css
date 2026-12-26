@@ -165,6 +165,14 @@ dialog:has(.dialog-stage nav) {
   padding-block: 0.7rem;
   background: var(--ink);
 }
+.report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dialog-stage .report-head .eu-sync-plate {
+  font-size: 1.1rem;
+}
 .detected {
   margin: 0.4rem 0 0.9rem;
 }

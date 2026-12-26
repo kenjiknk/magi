@@ -7,7 +7,8 @@ import { EvaAlertFlash } from './components/evangelion/alert-flash'
 import { EvaShell } from './components/evangelion/shell'
 import { Deliberation, type DeliberationTab } from './Deliberation'
 import { Log } from './Log'
-import { ruleOf, summary } from './verdict'
+import { EvaStatusPlate } from './components/evangelion/sync/status-plate'
+import { ruleOf, summary, voteKanji } from './verdict'
 import { advance, deliberate, play, type SoundEvent } from './sound'
 import { playTypingSample, typingSample } from './typing-sound'
 import {
@@ -34,9 +35,17 @@ function Analysis({ index, reports, model }: { index: number; reports: Report[];
       {!reports.length && <p>No report available for this unit.</p>}
       {reports.map((r, n) => (
         <section key={n}>
-          <h3>
-            Round 0{n + 1} / {r.vote}
-          </h3>
+          <div className="report-head">
+            <h3>
+              Round 0{n + 1} / {r.vote}
+            </h3>
+            <EvaStatusPlate
+              live={false}
+              tone={voteTone[r.vote]}
+              label={r.vote.toUpperCase()}
+              labelJp={<span lang="ja">{voteKanji[r.vote]}</span>}
+            />
+          </div>
           {r.fault && (
             <p role="note">
               {r.vote === 'offline' ? 'No answer. ' : 'The review failed, so the first vote stands. '}
@@ -78,6 +87,13 @@ const titles = {
   consent: ['EXTERNAL TRANSMISSION', '外部送信'],
 }
 type Overlay = 'settings' | 'history' | 'consent' | 'deliberation' | number
+const voteTone = {
+  approve: 'ok',
+  conditional: 'warn',
+  reject: 'alert',
+  pending: 'warn',
+  offline: 'alert',
+} as const
 const emptyContext: Context = { attachments: [] }
 export default function App() {
   const [profile, change] = useState<Profile>({ key: false, sounds: [], secure: false })

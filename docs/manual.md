@@ -49,6 +49,7 @@ Choose the rule in Settings. Majority is the default. Use unanimous for what can
 | Line | Meaning |
 |---|---|
 | `CODE` | Number of the decision in the log |
+| `FILE` | Always `MAGI_SYS` |
 | `EXTENTION` | Longest answer allowed, in tokens. The spelling is the one on the original screen. |
 | `EX_MODE` | `ON` when a unit uses a hosted model |
 | `PRIORITY` | `AAB` for majority, `AAA` for unanimous |
@@ -58,9 +59,11 @@ The colour of a unit is its state: blue at rest, blinking green while it answers
 ## Screens
 
 - **Live Console** `F2`. Shows each unit as it writes, beside the load of the computer. Green is normal, amber starts at 70% and red at 90%.
-- **Deliberation** `F3`. **Verdict** quotes the winning side, the dissent and what would change the result. **Context** attaches up to three text files, and can ask MELCHIOR which fact is missing. **Exchanges** shows each reply beside the objection it answers. **Compare** repeats an earlier vote with one thing changed.
+- **Deliberation** `F3`. **Verdict** quotes the winning side, the dissent and what would change the result. **Context** attaches up to three text files of 4,000 characters each, and can ask MELCHIOR which fact is missing. **Exchanges** shows each reply beside the objection it answers. **Compare** repeats an earlier vote with one thing changed.
 - **Log** `F4`. Every decision, with the three votes. **Patterns** shows how each unit tends to vote and how often two of them agree.
-- **Settings** `F5`. Models, decision rule, screen filter, motion, volume and sounds. You can replace any sound with your own file.
+- **Settings** `F5`. Models, decision rule, screen filter, motion, volume and sounds. You can replace any sound with your own WAV, MP3 or OGG file of up to 5 MB.
+- **Alarm**. Deadlock and system failure take over the whole screen. Any key silences them.
+- **Start-up**. A memory test, a check of each unit and a countdown. Any key skips it.
 
 ## Models
 
@@ -111,6 +114,7 @@ Larger models keep the characters apart much better than small ones, which may a
 
 | Problem | What to do |
 |---|---|
+| The AppImage does not start | Run it in a terminal. If it asks for FUSE, install FUSE or add `--appimage-extract-and-run`. If it reports the sandbox, your system blocks user namespaces: allow them for this file, or start MAGI from source. |
 | No models found | Start Ollama or your local server, then press **Search again** in Settings |
 | A unit goes offline | Open its report to see the cause. Often the model is too small for structured answers, or its token limit is too low. |
 | The units always agree | Use a larger model, or a different model for each unit |

@@ -1,0 +1,541 @@
+/*
+ * Live Console, built from EVA UI (src/components/evangelion) as a NERV control room screen.
+ * Colour only ever reports a state: green nominal, amber raised, red critical. Blue is the
+ * second trace of a chart and, as on the panel, a unit at rest.
+ */
+.live-toggle {
+  margin-inline-end: auto;
+}
+.live-mode .workstation {
+  width: min(100%, 2100px);
+  row-gap: 8px;
+}
+.live-mode .console {
+  width: 100%;
+}
+.eu-shell.live-stage {
+  background: none;
+  font: clamp(12px, 0.95vw, 17px) / 1.3 var(--readout);
+  font-variant-numeric: tabular-nums;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(176px, 0.8fr) minmax(0, 2.3fr) minmax(250px, 1.06fr);
+  grid-template-areas:
+    'status status status'
+    'host voting activity'
+    'channels channels channels';
+  grid-template-rows: auto minmax(0, 1fr) clamp(150px, 25vh, 320px);
+  gap: 8px;
+}
+/* Title bar, ruled like the titles of the panel. */
+.live-header {
+  grid-area: status;
+  position: static;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: 5px 12px;
+  border-block: 5px double var(--aqua);
+  background: none;
+  color: var(--orange);
+  font: 700 1em/1.2 var(--telop);
+  letter-spacing: 0.08em;
+}
+.live-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font: 700 1.45em/1 var(--telop);
+}
+.live-header h2 [lang='ja'] {
+  font-size: 1.25em;
+}
+.live-session,
+.live-time {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 28px);
+}
+.live-session strong,
+.live-time strong,
+.live-time time {
+  margin-inline-start: 0.25em;
+  font: 400 1.7em/1 var(--numerals);
+  letter-spacing: 0.04em;
+  vertical-align: -0.12em;
+  color: var(--text);
+}
+.live-time time {
+  min-width: 4em;
+  text-align: end;
+  color: var(--orange);
+}
+.live-stage .eu-sync-plate {
+  padding: 4px 9px;
+  font-size: 1.1em;
+}
+.live-stage .eu-sync-plate i {
+  margin-inline-start: 0.3em;
+  font-size: 1em;
+}
+
+/* The field shows on both sides of the panel, which keeps its own proportions. */
+.live-stage > .display {
+  grid-area: voting;
+  padding: 0;
+  border: 1px solid var(--rule-soft);
+  background: center / 24px 42px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='42'%3E%3Cpath d='M12 0V7L0 14V28L12 35V42M12 7L24 14V28L12 35' fill='none' stroke='%23ff8e2b' stroke-opacity='.3'/%3E%3C/svg%3E");
+}
+
+.live-host {
+  grid-area: host;
+}
+.live-activity {
+  grid-area: activity;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+}
+.live-box,
+.live-channel {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  background: var(--ink);
+}
+.live-box h2 {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+  margin: 0;
+  padding: 4px 9px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--orange);
+  font: 700 1.08em/1.3 var(--telop);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.live-box h2 [lang='ja']::before {
+  content: '// ';
+  font-family: var(--telop);
+}
+.live-box h2 .live-count {
+  margin-inline-start: auto;
+  color: var(--quiet);
+  font-weight: 500;
+}
+
+/* Readouts */
+.live-hardware {
+  flex: 1;
+  padding: 0 9px;
+  overflow: auto;
+}
+.live-hardware,
+.live-process-scroll,
+.live-messages {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+/* EVA UI sizes its tiles for a page; here they scale with the console. */
+.live-stage .eu-sync-ro {
+  padding: 0;
+}
+.live-stage .eu-sync-ro-k {
+  color: var(--orange);
+  font-size: 1em;
+}
+.live-stage .eu-sync-ro-k i {
+  font-size: 0.85em;
+}
+.live-stage .eu-sync-ro-v b {
+  font-size: 2.8em;
+}
+.live-stage .eu-sync-ro-v small {
+  margin: 0;
+  font-size: 1.1em;
+}
+.live-stage .eu-sync-ro-sub {
+  color: var(--quiet);
+  font-size: 0.86em;
+}
+.live-meter {
+  --tone: var(--quiet);
+  position: relative;
+  padding: 6px 0;
+}
+.live-meter[data-tone='ok'] {
+  --tone: var(--eu-mint);
+}
+.live-meter[data-tone='warn'] {
+  --tone: var(--eu-accent);
+}
+.live-meter[data-tone='alert'] {
+  --tone: var(--eu-alert);
+}
+.live-meter + .live-meter,
+.live-cores + .live-meter {
+  border-top: 1px solid var(--rule-soft);
+}
+/* The caption moves up beside the label, which leaves the value a trace of its own height. */
+.live-meter .eu-sync-ro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+}
+.live-meter .eu-sync-ro-sub {
+  grid-area: 1 / 2;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+}
+.live-meter .live-scope {
+  position: absolute;
+  inset: auto 0 6px auto;
+  width: calc(100% - 5.6em);
+}
+.live-scope {
+  grid-area: 2 / 2;
+}
+.live-scope {
+  display: block;
+  height: 2.7em;
+  border: 1px solid var(--rule-soft);
+  border-inline-end: 2px solid var(--orange);
+}
+.live-scope path {
+  vector-effect: non-scaling-stroke;
+}
+.live-gridlines,
+.live-trace {
+  fill: none;
+}
+.live-gridlines {
+  stroke: #f4e8dc59;
+}
+.live-trace {
+  stroke: var(--tone, var(--orange));
+  stroke-width: 1.6;
+}
+.live-trace-area {
+  fill: var(--tone, var(--orange));
+  opacity: 0.26;
+}
+/* One column for each logical CPU. */
+.live-cores {
+  padding-bottom: 7px;
+}
+.live-cores :is(.eu-mtr-lb-plot, .eu-mtr-lb-labels) {
+  gap: 3px;
+}
+.live-cores .eu-mtr-lb-labels {
+  margin-top: 3px;
+}
+.live-cores .eu-life-segs {
+  gap: 1.5px;
+}
+.live-cores .eu-life-seg {
+  /* Takes up the height that taller screens leave in the panel. */
+  height: clamp(2px, calc(3.2vh - 20px), 22px);
+}
+.live-cores .eu-life-seg[data-lit='false'] {
+  background: #24130a;
+}
+
+.live-io-content {
+  padding: 6px 9px 8px;
+}
+.live-rates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.live-rates .eu-sync-ro-v b {
+  font-size: 1.7em;
+}
+.live-rates > :last-child .eu-sync-ro-k {
+  color: #7a89ea;
+}
+.live-stage .live-traffic {
+  --ac-amber: var(--orange);
+  --ac-blue: #7a89ea;
+  --ac-tick: var(--quiet);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.live-traffic .eu-ac-tip {
+  z-index: 2;
+}
+.live-stage .eu-prog-head > * {
+  font-size: 1em;
+  text-transform: none;
+}
+
+.live-process-scroll,
+.live-messages {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+.live-stage .live-processes table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 0.95em;
+}
+.live-stage .live-processes :is(th, td) {
+  overflow: hidden;
+  padding: 3px 5px;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-stage .live-processes th {
+  position: sticky;
+  top: 0;
+  font-size: 1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.live-processes th:first-child {
+  width: 5.4em;
+}
+.live-processes :is(th, td):first-child {
+  padding-inline-start: 9px;
+}
+.live-processes :is(th, td):last-child {
+  padding-inline-end: 9px;
+}
+.live-processes :is(th, td):nth-child(2) {
+  text-align: start;
+}
+.live-processes th:nth-child(3) {
+  width: 2.6em;
+}
+.live-processes th:nth-child(4) {
+  width: 4.6em;
+}
+.live-processes th:nth-child(5) {
+  width: 5.4em;
+}
+.live-processes td:is(:first-child, :nth-child(3)) {
+  color: var(--quiet);
+}
+.live-processes tbody tr:hover td {
+  background: #ff8e2b26;
+}
+.live-processes th button {
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+.live-processes th[aria-sort='descending'] button,
+.live-processes th button:hover {
+  background: var(--orange);
+  color: var(--ink);
+}
+.live-wait {
+  color: var(--quiet);
+}
+.live-processes .live-wait {
+  padding-inline: 9px;
+}
+
+/* The panel marks its own focus. */
+.live-stage .panel [tabindex='0']:focus-visible {
+  outline: none;
+}
+
+/* Each channel is headed by its unit's block, in the colours the panel gives the same state. */
+.live-channels {
+  grid-area: channels;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.live-channel {
+  --signal: #75ccdf;
+}
+.live-channel[data-state='approve'] {
+  --signal: #6cf59a;
+}
+.live-channel[data-state='reject'] {
+  --signal: #ff6751;
+}
+.live-channel[data-state='pending'] {
+  --signal: #eccf50;
+}
+.live-channel[data-state='working'] {
+  --signal: #43deb8;
+}
+.live-channel[data-state='offline'] {
+  --signal: #7d8288;
+}
+.live-channel[data-state='queued'] {
+  --signal: #8ba9c1;
+}
+.live-channel-heading {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 10px;
+  background: var(--signal);
+  color: var(--ink);
+}
+/* The corners are cut where the panel cuts them. */
+.live-channel[data-unit='2'] .live-channel-heading {
+  padding-inline-end: 26px;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 0 100%);
+}
+.live-channel[data-unit='1'] .live-channel-heading {
+  padding-inline: 24px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 18px 100%);
+}
+.live-channel[data-unit='0'] .live-channel-heading {
+  padding-inline-start: 26px;
+  clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
+}
+.live-channel-heading h3 {
+  margin: 0;
+  font: 700 1.45em/1.15 var(--telop);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.live-channel-heading > span {
+  overflow: hidden;
+  font: 700 0.95em/1.2 var(--telop);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.live-channel-heading [lang='ja'] {
+  margin-inline-start: 0.4em;
+  font-size: 1.15em;
+}
+.live-model {
+  flex: none;
+  overflow: hidden;
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--rule-soft);
+  color: var(--quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-model span {
+  margin-inline-end: 0.8ch;
+  color: var(--orange);
+  font: 700 1em var(--telop);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.live-messages {
+  padding: 0 10px;
+}
+.live-messages p {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-size: 1.1em;
+  line-height: 1.35;
+}
+.live-messages p.live-wait {
+  margin-top: 6px;
+  color: var(--quiet);
+}
+.live-message {
+  padding: 6px 0;
+}
+.live-message + .live-message {
+  border-top: 1px solid var(--rule-soft);
+}
+.live-message-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--quiet);
+}
+.live-message-heading strong,
+.live-reply-to {
+  color: var(--orange);
+  font: 700 1em/1.3 var(--telop);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.live-messages .live-fault {
+  color: var(--alert);
+}
+.live-reply-to {
+  display: block;
+  color: var(--aqua);
+}
+
+@media (max-height: 680px) {
+  .live-traffic,
+  .live-meter .eu-sync-ro-k i {
+    display: none;
+  }
+  .live-rates {
+    margin-bottom: 5px;
+  }
+  .live-meter {
+    padding-block: 3px;
+  }
+  .live-processes :is(th, td) {
+    padding-block: 1px;
+  }
+}
+@media (max-width: 1000px) {
+  .live-processes :is(th, td):nth-child(3) {
+    display: none;
+  }
+}
+@media (max-width: 790px) {
+  .live-mode .workstation {
+    height: auto;
+  }
+  .eu-shell.live-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-areas: 'status status' 'voting voting' 'channels channels' 'host activity';
+    grid-template-rows: auto auto auto auto;
+  }
+  .live-stage > .display {
+    aspect-ratio: 920 / 615;
+  }
+  .live-channels {
+    grid-template-columns: 1fr;
+  }
+  .live-channel {
+    height: 180px;
+  }
+  .live-hardware {
+    max-height: 360px;
+  }
+  .live-process-scroll {
+    max-height: 224px;
+  }
+}
+@media (max-width: 520px) {
+  .eu-shell.live-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'status' 'voting' 'channels' 'host' 'activity';
+  }
+  .live-activity {
+    grid-template-rows: auto auto;
+  }
+}

@@ -6,13 +6,17 @@ import { expect, it, vi } from 'vitest'
 import { claudeModels, isClaudeModel, runClaude } from '../desktop/claude.mjs'
 import { localModels, localServer } from '../desktop/local.mjs'
 import { consult, onDevice } from '../desktop/council.mjs'
+import { opencodeModels, runOpencode } from '../desktop/opencode.mjs'
 
 function cli(lines, failure) {
-  return vi.fn(() => {
+  return vi.fn((_command, _args, options) => {
     const child = Object.assign(new EventEmitter(), {
       stdin: new PassThrough(),
       stdout: new PassThrough(),
+      kill() {},
     })
+    // Without a pipe nobody reads the output, and the child ends at once.
+    if (options?.stdio === 'ignore') child.stdout.resume()
     process.nextTick(() => {
       if (failure) child.emit('error', failure)
       child.stdout.end(lines.map((line) => JSON.stringify(line) + '\n').join(''))
@@ -74,6 +78,57 @@ it('finds models on local servers and never asks another computer', async () => 
   expect(
     ['ollama', 'local', 'claude', 'codex', 'openrouter'].map((provider) => onDevice({ provider })),
   ).toEqual([true, true, false, false, false])
+})
+
+const text = (text) => ({ type: 'text', sessionID: 'ses_1', part: { text } })
+it('runs OpenCode without tools or saved sessions and cuts out its answer', async () => {
+  const launch = cli([text('Here it is: {"rationale":'), text('"I stay."} Done.')])
+  const model = 'opencode/pickle'
+  const raw = await runOpencode({ ...spec(), model, effort: 'high', launch })
+  expect(raw).toBe('{"rationale":"I stay."}')
+  const [, args, options] = launch.mock.calls[0]
+  expect(args.at(-1)).toBe('opencode/pickle#high')
+  // The proposal travels through the input, never as an argument.
+  expect(args.join(' ')).not.toContain('Stay?')
+  const config = JSON.parse(options.env.OPENCODE_CONFIG_CONTENT)
+  const deny = [{ action: '*', resource: '*', effect: 'deny' }]
+  expect(config).toMatchObject({ share: 'disabled', permissions: deny })
+  expect(config.agents.magi.permissions).toEqual(deny)
+  expect(options.env.OPENCODE_CONFIG_DIR).toBe(options.cwd)
+  expect(existsSync(options.cwd)).toBe(false)
+  expect(launch.mock.calls[1][1]).toEqual(['session', 'delete', '--standalone', 'ses_1'])
+})
+it('explains why OpenCode gave no answer', async () => {
+  const model = 'opencode/pickle'
+  const limited = cli([{ type: 'error', error: { message: 'Free usage limit reached.' } }])
+  await expect(runOpencode({ ...spec(), model, launch: limited })).rejects.toThrow(/Free usage limit/)
+  const absent = cli([], Object.assign(Error('spawn'), { code: 'ENOENT' }))
+  await expect(runOpencode({ ...spec(), model, launch: absent })).rejects.toThrow(/not found/)
+  await expect(opencodeModels(absent)).rejects.toThrow(/not found/)
+  await expect(runOpencode({ ...spec(), model: '--auto' })).rejects.toThrow(/provider\/model/)
+})
+it('waits until OpenCode has listed every provider and stops its server', async () => {
+  const child = Object.assign(new EventEmitter(), { stdout: new PassThrough() })
+  child.kill = vi.fn(() => child.emit('close'))
+  child.stdout.write('server listening on http://127.0.0.1:4096\n')
+  const row = (providerID, id, ...variants) => ({
+    providerID,
+    id,
+    variants: variants.map((id) => ({ id })),
+    settings: { apiKey: 'SECRET' },
+  })
+  const all = [row('opencode', 'pickle', 'low', 'max'), row('ollama', 'small')]
+  const answers = [[], all.slice(0, 1), all]
+  const request = vi.fn(async () =>
+    Response.json({ data: answers.length > 1 ? answers.shift() : answers[0] }),
+  )
+  const found = await opencodeModels(
+    () => child,
+    request,
+    async () => {},
+  )
+  expect(found).toEqual([{ id: 'opencode/pickle', efforts: ['low', 'max'] }])
+  expect(child.kill).toHaveBeenCalled()
 })
 
 it('sends the chosen effort in the form each provider expects', async () => {

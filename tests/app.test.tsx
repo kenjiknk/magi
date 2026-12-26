@@ -174,7 +174,7 @@ it('searches every list, keeps effort and saves three independent models', async
       { id: 'google/gemini-3-flash', efforts: ['low', 'high'] },
       { id: 'anthropic/claude-haiku', efforts: [] },
     ],
-    codex: [{ id: 'gpt-6', efforts: ['max'] }],
+    opencode: [{ id: 'opencode/pickle', efforts: ['max'] }],
   }
   Object.assign(window, {
     magi: {
@@ -196,7 +196,7 @@ it('searches every list, keeps effort and saves three independent models', async
       .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })),
   )
   await choose('MELCHIOR-1 effort', 'high')
-  await pick('BALTHASAR-2', 'codex/gpt-6')
+  await pick('BALTHASAR-2', 'opencode/opencode/pickle')
   // An older name that no list has.
   await act(async () => button('CASPER-3 model').click())
   await type('Search models for CASPER-3', 'claude-opus-4')
@@ -212,7 +212,7 @@ it('searches every list, keeps effort and saves three independent models', async
       ...settings,
       config: [
         first,
-        { provider: 'codex', model: 'gpt-6' },
+        { provider: 'opencode', model: 'opencode/pickle' },
         { provider: 'claude', model: 'claude-opus-4' },
       ],
     },

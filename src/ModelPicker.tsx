@@ -3,7 +3,7 @@ import { message, providers, type Model, type Profile, type Provider, type Targe
 
 export type Catalog = Partial<Record<Provider, Model[]>>
 type Status = Partial<Record<Provider, string>>
-const installed: Provider[] = ['ollama', 'local', 'claude', 'codex']
+const installed: Provider[] = ['ollama', 'local', 'claude', 'codex', 'opencode']
 
 export function useModels(profile: Profile) {
   const [catalog, list] = useState<Catalog>({})
@@ -42,6 +42,7 @@ const hints: Record<Provider, string> = {
   local: 'Free and private. Keep its server open during a vote.',
   claude: 'Hosted. Counts against your Claude account. Haiku answers fastest.',
   codex: 'Hosted. Counts against your Codex account.',
+  opencode: 'Hosted. Uses the accounts connected in OpenCode. Free models have a usage limit.',
   openrouter: 'Hosted. Charged to your OpenRouter key.',
 }
 const where: Record<Provider, string> = {
@@ -49,6 +50,7 @@ const where: Record<Provider, string> = {
   local: 'this computer',
   claude: 'hosted',
   codex: 'hosted',
+  opencode: 'hosted',
   openrouter: 'hosted, needs a key',
 }
 const signedIn: Provider[] = ['claude', 'codex']

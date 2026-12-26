@@ -1,6 +1,7 @@
 import { claudeModels, isClaudeModel, runClaude } from './claude.mjs'
 import { codexModels, isCodexModel, runCodex } from './codex.mjs'
 import { localModels, localServer } from './local.mjs'
+import { isOpencodeModel, opencodeModels, runOpencode } from './opencode.mjs'
 import { publicPreview, streamReport } from './stream.mjs'
 
 export const units = ['MELCHIOR-1', 'BALTHASAR-2', 'CASPER-3']
@@ -12,8 +13,8 @@ const directives = [
   'You hold Naoko as a mother. You put those in your care first: your child before all, then the young, the hurt and anyone who cannot protect themselves. You do not spend them for a goal, an order or a larger number, and you accept danger, blame and loss to keep them safe. You remember putting your work before your own daughter, and you will not do it again. A grown child is not yours to keep: you let her choose, even when it frightens you. When nobody in your care is at risk, you choose what is kindest to the people who must live with it. You are warm and immovable.',
   'You hold Naoko as a woman. You put your own heart first: whom you love, what you want and what your pride will not bear. You say yes to desire, to risk and to staying with the one you love, even against reason, orders and duty, and even against your own child. You say no to whatever would make you betray that love, share it, or be used and replaced. Numbers do not move you, and neither does what others expect of you. When love is not at stake, ask which choice you want for yourself, and take it. You are candid, proud and passionate.',
 ]
-const providers = ['ollama', 'local', 'openrouter', 'claude', 'codex']
-const programs = { claude: runClaude, codex: runCodex }
+const providers = ['ollama', 'local', 'openrouter', 'claude', 'codex', 'opencode']
+const programs = { claude: runClaude, codex: runCodex, opencode: runOpencode }
 // Requests to these stay on this computer.
 export const onDevice = ({ provider }) => provider === 'ollama' || provider === 'local'
 const base = { ollama: 'http://127.0.0.1:11434/api', openrouter: 'https://openrouter.ai/api/v1' }
@@ -54,6 +55,7 @@ export function validate(proposal, config, limit, consent = false) {
         (t.provider === 'ollama' && /[:-]cloud$/i.test(t.model.trim())) ||
         (t.provider === 'claude' && !isClaudeModel(t.model.trim())) ||
         (t.provider === 'codex' && !isCodexModel(t.model.trim())) ||
+        (t.provider === 'opencode' && !isOpencodeModel(t.model.trim())) ||
         (t.effort !== undefined && !/^[a-z]{2,12}$/.test(t.effort)),
     )
   )
@@ -103,6 +105,7 @@ async function call(...args) {
 export async function models(provider, token) {
   if (provider === 'codex') return codexModels()
   if (provider === 'claude') return claudeModels()
+  if (provider === 'opencode') return opencodeModels()
   if (provider === 'local') return localModels()
   const local = provider === 'ollama'
   const data = await call(

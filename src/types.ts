@@ -10,12 +10,13 @@ export const sounds = [
   'pending',
   'error',
 ] as const
-export type Provider = 'ollama' | 'local' | 'openrouter' | 'claude' | 'codex'
+export type Provider = 'ollama' | 'local' | 'openrouter' | 'claude' | 'codex' | 'opencode'
 export const providers: Record<Provider, { name: string; hosted: boolean }> = {
   ollama: { name: 'Ollama', hosted: false },
   local: { name: 'Local server', hosted: false },
   claude: { name: 'Claude CLI', hosted: true },
   codex: { name: 'Codex CLI', hosted: true },
+  opencode: { name: 'OpenCode', hosted: true },
   openrouter: { name: 'OpenRouter', hosted: true },
 }
 export type Model = { id: string; efforts: string[] }

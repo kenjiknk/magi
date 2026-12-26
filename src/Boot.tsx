@@ -30,7 +30,7 @@ function rom(time: number) {
     text.slice(0, Math.ceil(progress(time, at, length) * text.length))
   const memory = String(Math.floor(progress(time, 1.1, 0.85) * 12) * 64).padStart(3, '0')
   return (
-    type(0.7, 0.28, 'MAGI SYSTEM ROM  VER 0.2.1\n\n') +
+    type(0.7, 0.28, 'MAGI SYSTEM ROM  VER 0.2.2\n\n') +
     type(1.05, 0.06, 'MEMORY TEST  ') +
     (time >= 1.1 ? memory + 'K' : '') +
     type(1.97, 0.02, ' OK')

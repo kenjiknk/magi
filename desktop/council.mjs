@@ -11,6 +11,7 @@ const providers = ['ollama', 'openrouter', 'codex']
 const base = { ollama: 'http://127.0.0.1:11434/api', openrouter: 'https://openrouter.ai/api/v1' }
 const decisionVotes = {
   character_takes_option: 'approve',
+  character_takes_option_on_condition: 'conditional',
   character_declines_option: 'reject',
   insufficient_information: 'pending',
 }
@@ -286,13 +287,17 @@ export async function consult({
   return { ...report, exchange: { to, objection, reply: reply.trim() } }
 }
 
+// A conditional yes is on the same side as a plain one.
+export const side = (vote) => (vote === 'conditional' ? 'approve' : vote)
+
 export const rules = ['majority', 'unanimous']
 
 // Two of three carry a majority, as in the series. A unit that did not answer never counts for a side.
 export function resolve(votes, rule) {
   const count = (vote) => votes.filter((v) => v === vote).length
   const needed = rule === 'unanimous' ? votes.length : 2
-  if (count('approve') >= needed) return 'approved'
+  // Operation Yashima passes with two votes in favour and one conditional vote in favour.
+  if (count('approve') + count('conditional') >= needed) return 'approved'
   if (count('reject') >= needed) return 'rejected'
   return count('pending') ? 'pending' : 'deadlock'
 }
@@ -371,7 +376,7 @@ export async function deliberate({
     const answered = current.filter((report) => report.vote !== 'offline')
     if (!answered.length) throw Error(units[0] + ' / ' + current[0].fault)
     rounds.push(current)
-    if (round === 1 || new Set(answered.map((report) => report.vote)).size === 1) {
+    if (round === 1 || new Set(answered.map((report) => side(report.vote))).size === 1) {
       const outcome = resolve(
         current.map((report) => report.vote),
         rule,

@@ -22,7 +22,7 @@ export type Settings = {
   volume: number
 }
 export type Profile = { settings?: Settings; key: boolean; secure: boolean; sounds: string[] }
-export type Vote = 'approve' | 'reject' | 'pending' | 'offline'
+export type Vote = 'approve' | 'conditional' | 'reject' | 'pending' | 'offline'
 export type Exchange = { to: string; objection: string; reply: string }
 export type Report = {
   unit: string

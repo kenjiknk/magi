@@ -378,8 +378,11 @@
 .live-channel[data-state='reject'] {
   --signal: #ff6751;
 }
-.live-channel[data-state='pending'] {
+.live-channel[data-state='conditional'] {
   --signal: #eccf50;
+}
+.live-channel[data-state='pending'] {
+  --signal: #e4e2d6;
 }
 .live-channel[data-state='working'] {
   --signal: #43deb8;

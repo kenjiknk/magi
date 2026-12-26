@@ -1,5 +1,6 @@
 import { chmodSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
+import { side } from './council.mjs'
 
 export function openLog(path) {
   const db = new DatabaseSync(path)
@@ -30,7 +31,14 @@ export function openLog(path) {
     stats() {
       const records = all.all().map(({ payload }) => JSON.parse(payload))
       const outcomes = {}
-      const units = [0, 1, 2].map(() => ({ approve: 0, reject: 0, pending: 0, offline: 0, changed: 0 }))
+      const units = [0, 1, 2].map(() => ({
+        approve: 0,
+        conditional: 0,
+        reject: 0,
+        pending: 0,
+        offline: 0,
+        changed: 0,
+      }))
       const pairs = [
         [0, 1],
         [0, 2],
@@ -49,7 +57,7 @@ export function openLog(path) {
           const [a, b] = pair.units.map((i) => first[i])
           if (a === 'offline' || b === 'offline') continue
           pair.shared++
-          if (a === b) pair.agreed++
+          if (side(a) === side(b)) pair.agreed++
         }
       }
       return { total: records.length, outcomes, units, pairs }

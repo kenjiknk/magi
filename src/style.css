@@ -130,8 +130,11 @@ main.crt::after {
 .core[data-state='reject'] {
   --signal: #ff6751;
 }
-.core[data-state='pending'] {
+.core[data-state='conditional'] {
   --signal: #eccf50;
+}
+.core[data-state='pending'] {
+  --signal: #e4e2d6;
 }
 .core[data-state='offline'] {
   --signal: #2a0d0a;

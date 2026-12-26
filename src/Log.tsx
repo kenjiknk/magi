@@ -90,6 +90,7 @@ function Patterns() {
             <tr>
               <th scope="col">Unit</th>
               <th scope="col">Approve</th>
+              <th scope="col">Conditional</th>
               <th scope="col">Reject</th>
               <th scope="col">Pending</th>
               <th scope="col">Offline</th>
@@ -101,6 +102,7 @@ function Patterns() {
               <tr key={units[index]}>
                 <th scope="row">{units[index]}</th>
                 <td>{unit.approve}</td>
+                <td>{unit.conditional}</td>
                 <td>{unit.reject}</td>
                 <td>{unit.pending}</td>
                 <td>{unit.offline}</td>

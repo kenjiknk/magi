@@ -20,7 +20,10 @@ function Position({ report, field }: { report: Report; field: 'rationale' | 'ris
 
 // Everything here is quoted from the reports. No further model is asked to interpret them.
 export function Verdict({ record }: { record: Decision }) {
-  const { tally, carried, against, offline, changed } = verdict(record)
+  const { tally, carried, against, conditional, offline, changed } = verdict(record)
+  const settled = (carried.length ? carried : against).filter(
+    (report) => report.condition && !conditional.includes(report),
+  )
   const [tone, kanji] = outcomes[record.outcome]
   const [rule, ruleKanji] = ruleNames[ruleOf(record)]
   return (
@@ -59,6 +62,16 @@ export function Verdict({ record }: { record: Decision }) {
           ))}
         </section>
       )}
+      {conditional.length > 0 && (
+        <section>
+          <h3>
+            On condition <span lang="ja">条件</span>
+          </h3>
+          {conditional.map((report) => (
+            <Position key={report.unit} report={report} field="condition" />
+          ))}
+        </section>
+      )}
       <section>
         {against.length > 0 ? (
           <>
@@ -84,14 +97,16 @@ export function Verdict({ record }: { record: Decision }) {
           </>
         )}
       </section>
-      <section>
-        <h3>
-          What would change it <span lang="ja">再審条件</span>
-        </h3>
-        {(carried.length ? carried : against).map((report) => (
-          <Position key={report.unit} report={report} field="condition" />
-        ))}
-      </section>
+      {settled.length > 0 && (
+        <section>
+          <h3>
+            What would change it <span lang="ja">再審条件</span>
+          </h3>
+          {settled.map((report) => (
+            <Position key={report.unit} report={report} field="condition" />
+          ))}
+        </section>
+      )}
       {(changed.length > 0 || offline.length > 0) && (
         <section>
           <h3>

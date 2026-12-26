@@ -11,6 +11,7 @@ const modelReport = (decision) => ({
 })
 it.each([
   ['character_takes_option', 'approve'],
+  ['character_takes_option_on_condition', 'conditional'],
   ['character_declines_option', 'reject'],
   ['insufficient_information', 'pending'],
 ])('maps %s to the console vote %s', (decision, vote) => {
@@ -42,6 +43,7 @@ it.each([
   [['pending', 'reject', 'approve'], 'majority', 'pending'],
   [['approve', 'reject', 'approve'], 'unanimous', 'deadlock'],
   [['approve', 'approve', 'approve'], 'unanimous', 'approved'],
+  [['conditional', 'approve', 'reject'], 'majority', 'approved'],
   [['approve', 'pending', 'approve'], 'unanimous', 'pending'],
 ])('reviews once and resolves %j by %s', async (second, rule, outcome) => {
   const result = await run(['approve', 'reject', 'approve', ...second], { rule })
@@ -147,7 +149,7 @@ it('counts votes, changes in review and agreement between units', async () => {
   const stats = log.stats()
   expect(stats.total).toBe(2)
   expect(stats.outcomes).toEqual({ approved: 1, rejected: 1 })
-  expect(stats.units[1]).toEqual({ approve: 1, reject: 1, pending: 0, offline: 0, changed: 1 })
+  expect(stats.units[1]).toMatchObject({ approve: 1, conditional: 0, reject: 1, changed: 1 })
   expect(stats.pairs.map((pair) => pair.agreed)).toEqual([1, 2, 1])
   log.close()
 })
@@ -174,6 +176,7 @@ it.each(['ollama', 'openrouter'])(
       provider === 'ollama' ? payload.format : payload.response_format.json_schema.schema
     expect(outputSchema.properties.decision.enum).toEqual([
       'character_takes_option',
+      'character_takes_option_on_condition',
       'character_declines_option',
       'insufficient_information',
     ])

@@ -6,6 +6,7 @@ export const ruleNames: Record<Rule, [string, string]> = {
 }
 export const voteKanji: Record<Vote, string> = {
   approve: '可決',
+  conditional: '条件付',
   reject: '否決',
   pending: '保留',
   offline: '通信途絶',
@@ -16,15 +17,20 @@ export const ruleOf = (record: Decision): Rule => record.rule ?? 'unanimous'
 
 export function verdict(record: Decision) {
   const reports = record.rounds.at(-1)!
-  const by = (vote: Vote) => reports.filter((report) => report.vote === vote)
-  const winning = { approved: 'approve', rejected: 'reject', pending: undefined, deadlock: undefined }[
-    record.outcome
-  ] as Vote | undefined
-  const carried: Report[] = winning ? by(winning) : []
+  // A conditional yes is on the side of the approvals.
+  const by = (...votes: Vote[]) => reports.filter((report) => votes.includes(report.vote))
+  const sides = {
+    approved: by('approve', 'conditional'),
+    rejected: by('reject'),
+    pending: [],
+    deadlock: [],
+  }
+  const carried: Report[] = sides[record.outcome]
   return {
-    tally: [by('approve').length, by('reject').length] as const,
+    tally: [sides.approved.length, by('reject').length] as const,
     carried,
     against: reports.filter((report) => !carried.includes(report) && report.vote !== 'offline'),
+    conditional: by('conditional'),
     offline: by('offline'),
     changed: reports.flatMap((report, index) => {
       const before = record.rounds[0][index].vote
@@ -34,11 +40,12 @@ export function verdict(record: Decision) {
 }
 
 export function summary(record: Decision) {
-  const { tally, carried, against, offline } = verdict(record)
+  const { tally, carried, against, conditional, offline } = verdict(record)
   const names = (reports: Report[]) => reports.map((report) => report.unit).join(' and ')
   const parts = [record.outcome.toUpperCase() + ' ' + tally.join('–')]
   if (carried.length && against.length)
     parts.push(names(against) + (against.length > 1 ? ' dissent' : ' dissents'))
+  if (conditional.length) parts.push(names(conditional) + ' on condition')
   if (offline.length) parts.push(names(offline) + ' offline')
   return parts.join(' / ')
 }

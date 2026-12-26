@@ -22,7 +22,7 @@ type CoreState = Update['status'] | 'idle' | 'queued'
 function Core({ index, status, open }: { index: number; status: CoreState; open: () => void }) {
   const { frame, x, y } = nodes[index]
   const [name, number] = units[index].split('-')
-  const showVote = ['approve', 'reject', 'pending', 'offline'].includes(status)
+  const showVote = ['approve', 'conditional', 'reject', 'pending', 'offline'].includes(status)
   return (
     <g
       className="core"

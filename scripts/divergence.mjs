@@ -1,6 +1,6 @@
 // Measures how differently the three units judge, with one model behind all of them.
 // Usage: node scripts/divergence.mjs [model] [provider]   (defaults: qwen3:4b-instruct ollama)
-import { consult, units } from '../desktop/council.mjs'
+import { consult, side, units } from '../desktop/council.mjs'
 
 const [model = 'qwen3:4b-instruct', provider = 'ollama'] = process.argv.slice(2)
 const dilemmas = [
@@ -30,9 +30,9 @@ for (const [n, proposal] of dilemmas.entries()) {
   votes.push(row)
   console.log(String(n + 1).padStart(2), ...row.map((vote) => vote.padEnd(8)))
 }
-// A failed answer says nothing about judgement, so it is left out of both counts.
+// A conditional yes counts as a yes. A failed answer says nothing about judgement, so it is left out of both counts.
 const complete = votes.filter((row) => !row.includes('failed'))
-const split = complete.filter((row) => new Set(row).size > 1).length
+const split = complete.filter((row) => new Set(row.map(side)).size > 1).length
 console.log('Divided on ' + split + ' of ' + complete.length + ' dilemmas answered by all three')
 for (const [a, b] of [
   [0, 1],
@@ -40,6 +40,6 @@ for (const [a, b] of [
   [1, 2],
 ]) {
   const shared = votes.filter((row) => row[a] !== 'failed' && row[b] !== 'failed')
-  const agreed = shared.filter((row) => row[a] === row[b]).length
+  const agreed = shared.filter((row) => side(row[a]) === side(row[b])).length
   console.log(units[a] + ' / ' + units[b] + ': agreed on ' + agreed + ' of ' + shared.length)
 }

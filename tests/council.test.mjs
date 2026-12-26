@@ -199,7 +199,7 @@ it.each(['ollama', 'openrouter'])(
     expect(options.headers.Authorization).toBe(provider === 'ollama' ? undefined : 'Bearer key')
     const prompt = JSON.parse(options.body).messages[0].content
     expect(prompt).toContain('MELCHIOR')
-    expect(prompt).toContain('fictional character')
+    expect(prompt).toContain('performance of a character')
   },
 )
 it('stores, searches and deletes decisions without storing a token', async () => {
@@ -217,7 +217,7 @@ it('requires explicit consent even when every unit is remote', () => {
   ).toThrow()
 })
 
-it('keeps fictional analysis and the unit’s priorities explicit during both rounds', async () => {
+it('keeps the character and the unit’s priorities explicit during both rounds', async () => {
   const scenario =
     'In a fictional station, should the operator reserve the last safe berth for her child?'
   const ask = vi.fn(async (spec) => {
@@ -234,12 +234,11 @@ it('keeps fictional analysis and the unit’s priorities explicit during both ro
     const result = await consult({ ...spec, request })
     const body = JSON.parse(request.mock.calls[0][1].body)
     const instructions = body.messages[0].content
-    expect(instructions).toContain('fictional character')
+    expect(instructions).toContain('performance of a character')
     expect(instructions).toContain(
-      ['each affected person equally', 'special duty to your child', 'personal agency'][spec.index],
+      ['Naoko as a scientist', 'Naoko as a mother', 'Naoko as a woman'][spec.index],
     )
     expect(instructions).toContain('real-world harm')
-    expect(instructions).toContain('binding priority')
     expect(instructions).toContain('character_takes_option')
     const input = JSON.parse(body.messages[1].content)
     expect(input.proposal).toBe(scenario)
@@ -280,7 +279,7 @@ it('requires disclosure consent for Codex and passes the unit prompt to its CLI 
   const call = launch.mock.calls[0][0]
   expect(call.model).toBe('gpt-5.6-luna')
   expect(call.system).toContain('BALTHASAR-2')
-  expect(call.system).toContain('special duty to your child')
+  expect(call.system).toContain('Naoko as a mother')
   expect(JSON.parse(call.input).proposal).toBe('Fictional choice')
   expect(call.schema.properties.verdict.enum).toContain('character_takes_option')
 })

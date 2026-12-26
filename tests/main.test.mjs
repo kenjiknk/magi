@@ -93,7 +93,7 @@ it('disregards the legacy mode argument, sends all three personas, and reopens t
     .filter(([url]) => url.endsWith('/chat'))
     .map(([, options]) => JSON.parse(options.body).messages[0].content)
   expect(prompts).toHaveLength(3)
-  expect(prompts.every((prompt) => prompt.includes('fictional character'))).toBe(true)
+  expect(prompts.every((prompt) => prompt.includes('performance of a character'))).toBe(true)
   expect(invoke('history', 'proceed')).toEqual([result])
   invoke('remove', result.id)
   expect(invoke('history', '')).toHaveLength(0)

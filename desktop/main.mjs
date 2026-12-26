@@ -19,6 +19,7 @@ import {
   validate,
   checkLocalModels,
 } from './council.mjs'
+import { serverAddress } from './local.mjs'
 import { openLog } from './log.mjs'
 import { createMetrics } from './metrics.mjs'
 
@@ -83,11 +84,14 @@ async function boot() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (event) => event.preventDefault())
   win.webContents.session.setPermissionRequestHandler((_, __, cb) => cb(false))
+  // Where the typed server is belongs to the settings, so that every unit follows a change.
+  const place = (config, server) =>
+    config.map((unit) => (unit.provider === 'custom' ? { ...unit, address: server } : unit))
   async function withUnits(proposal, config, consent, action) {
     if (active) throw Error('A model request is already running.')
     if (!settings) throw Error('Configure all three units first.')
     const { limit } = settings
-    validate(proposal, settings.config, limit, true)
+    validate(proposal, place(settings.config, settings.server), limit, true)
     if (!consent && !config.every(onDevice))
       throw Error('Confirm sharing this proposal and its context with the hosted models.')
     if (!token && config.some((unit) => unit.provider === 'openrouter'))
@@ -115,19 +119,21 @@ async function boot() {
     metrics: createMetrics(),
     save(value, newKey) {
       const { config, limit, rule, crt, motion, volume } = value
+      const server = value.server?.trim() ? serverAddress(value.server) : undefined
       const clean = {
         config: config.map(({ provider, model, effort }) => ({
           provider,
           model: model.trim(),
           ...(effort && { effort }),
         })),
+        ...(server && { server }),
         limit,
         rule: rules.includes(rule) ? rule : rules[0],
         crt,
         motion,
         volume,
       }
-      validate('Check', clean.config, limit, true)
+      validate('Check', place(clean.config, server), limit, true)
       const next = newKey === undefined ? token : newKey.trim()
       const secret =
         newKey === undefined
@@ -144,7 +150,8 @@ async function boot() {
       encrypted = secret
       return load()
     },
-    models: (provider, key) => models(provider, key || token),
+    models: (provider, given) =>
+      models(provider, given || (provider === 'custom' ? (settings?.server ?? '') : token)),
     history: (term) => log.search(term),
     stats: () => log.stats(),
     remove: (id) => log.remove(id),
@@ -178,14 +185,15 @@ async function boot() {
     async clarify(proposal, consent, extra) {
       if (!settings) throw Error('Configure all three units first.')
       const context = cleanContext(extra)
-      const target = settings.config[0]
+      const [target] = place(settings.config, settings.server)
       return withUnits(proposal, [target], consent === true, (options) =>
         clarify({ target, proposal, context, ...options }),
       )
     },
     async start(proposal, consent, extra) {
       if (!settings) throw Error('Configure all three units first.')
-      const { config, rule } = settings
+      const { rule } = settings
+      const config = place(settings.config, settings.server)
       const context = cleanContext(extra?.context)
       let baseline
       if (extra?.baseId !== undefined) {

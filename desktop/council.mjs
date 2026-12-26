@@ -1,6 +1,6 @@
 import { claudeModels, isClaudeModel, runClaude } from './claude.mjs'
 import { codexModels, isCodexModel, runCodex } from './codex.mjs'
-import { localModels, localServer } from './local.mjs'
+import { customModels, isLoopback, localModels, localServer, serverAddress } from './local.mjs'
 import { isOpencodeModel, opencodeModels, runOpencode } from './opencode.mjs'
 import { publicPreview, streamReport } from './stream.mjs'
 
@@ -13,10 +13,11 @@ const directives = [
   'You hold Naoko as a mother. You put those in your care first: your child before all, then the young, the hurt and anyone who cannot protect themselves. You do not spend them for a goal, an order or a larger number, and you accept danger, blame and loss to keep them safe. You remember putting your work before your own daughter, and you will not do it again. A grown child is not yours to keep: you let her choose, even when it frightens you. When nobody in your care is at risk, you choose what is kindest to the people who must live with it. You are warm and immovable.',
   'You hold Naoko as a woman. You put your own heart first: whom you love, what you want and what your pride will not bear. You say yes to desire, to risk and to staying with the one you love, even against reason, orders and duty, and even against your own child. You say no to whatever would make you betray that love, share it, or be used and replaced. Numbers do not move you, and neither does what others expect of you. When love is not at stake, ask which choice you want for yourself, and take it. You are candid, proud and passionate.',
 ]
-const providers = ['ollama', 'local', 'openrouter', 'claude', 'codex', 'opencode']
+const providers = ['ollama', 'local', 'custom', 'openrouter', 'claude', 'codex', 'opencode']
 const programs = { claude: runClaude, codex: runCodex, opencode: runOpencode }
 // Requests to these stay on this computer.
-export const onDevice = ({ provider }) => provider === 'ollama' || provider === 'local'
+export const onDevice = ({ provider, address }) =>
+  provider === 'ollama' || provider === 'local' || (provider === 'custom' && isLoopback(address))
 const base = { ollama: 'http://127.0.0.1:11434/api', openrouter: 'https://openrouter.ai/api/v1' }
 const decisionVotes = {
   character_takes_option: 'approve',
@@ -60,6 +61,7 @@ export function validate(proposal, config, limit, consent = false) {
     )
   )
     throw Error('Choose a model for each unit. Ollama models must run locally.')
+  for (const { provider, address } of config) if (provider === 'custom') serverAddress(address ?? '')
   if (!Number.isInteger(limit) || limit < 256 || limit > 4096) throw Error('Use 256–4,096 tokens.')
   if (!consent && !config.every(onDevice))
     throw Error('Confirm sharing this proposal with the hosted models before submitting.')
@@ -83,8 +85,13 @@ export function parseReport(raw) {
   const { verdict, rationale, risk, condition } = obj
   return { vote: decisionVotes[verdict], rationale, risk, condition }
 }
-async function requestResponse(provider, path, token, signal, request, body) {
-  const address = provider === 'local' ? await localServer(body.model, request) : base[provider]
+async function requestResponse(provider, path, token, signal, request, body, server) {
+  const address =
+    provider === 'custom'
+      ? serverAddress(server)
+      : provider === 'local'
+        ? await localServer(body.model, request)
+        : base[provider]
   const headers = { 'Content-Type': 'application/json' }
   if (provider === 'openrouter' && token) headers.Authorization = 'Bearer ' + token
   const response = await request(address + path, {
@@ -105,6 +112,7 @@ async function call(...args) {
 export async function models(provider, token) {
   if (provider === 'codex') return codexModels()
   if (provider === 'claude') return claudeModels()
+  if (provider === 'custom') return customModels(token)
   if (provider === 'opencode') return opencodeModels()
   if (provider === 'local') return localModels()
   const local = provider === 'ollama'
@@ -229,6 +237,7 @@ async function structured({
     timeout,
     request,
     body,
+    target.address,
   )
   const type = response.headers?.get('content-type') ?? ''
   if (onText && response.body && (local ? type.includes('ndjson') : type.includes('text/event-stream')))

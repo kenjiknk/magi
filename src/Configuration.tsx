@@ -53,8 +53,11 @@ export function Configuration({
   }
   const update = (i: number, unit: Target) =>
     set({ ...draft, config: draft.config.map((old, n) => (n === i ? unit : old)) })
-  const given = { key: key || undefined }
-  const shown = [...asked, ...(['openrouter'] as const).filter((name) => catalog[name] || faults[name])]
+  const given = { key: key || undefined, server: draft.server?.trim() || undefined }
+  const shown = [
+    ...asked,
+    ...(['custom', 'openrouter'] as const).filter((name) => catalog[name] || faults[name]),
+  ]
   return (
     <>
       <nav>
@@ -126,7 +129,18 @@ export function Configuration({
                     </p>
                   ),
               )}
-              <button onClick={() => detect(given)}>Search again</button>
+              <div className="row">
+                <label>
+                  Another server <small>any that speaks the OpenAI format, without a key</small>
+                  <input
+                    placeholder="http://192.168.0.10:8000/v1"
+                    value={draft.server ?? ''}
+                    onChange={(e) => set({ ...draft, server: e.target.value || undefined })}
+                    onBlur={() => given.server && ask('custom', given.server)}
+                  />
+                </label>
+                <button onClick={() => detect(given)}>Search again</button>
+              </div>
             </section>
             <section>
               <h3>

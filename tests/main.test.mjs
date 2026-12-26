@@ -166,11 +166,12 @@ it('rejects oversized context before contacting a provider', async () => {
   expect(fetchMock).not.toHaveBeenCalled()
 })
 
-it('keeps a valid effort', () => {
+it('keeps effort and server', () => {
   const units = config.map((unit) => ({ ...unit, effort: 'on' }))
   const values = { limit: 1024, crt: true, motion: false, volume: 0 }
-  const saved = invoke('save', { ...values, config: units })
-  expect(saved.settings).toMatchObject({ config: units })
+  const saved = invoke('save', { ...values, config: units, server: 'http://localhost:9000' })
+  expect(saved.settings).toMatchObject({ config: units, server: 'http://localhost:9000/v1' })
+  expect(() => invoke('save', { ...values, config: units, server: 'nonsense' })).toThrow(/address/)
   expect(() =>
     invoke('save', { ...values, config: units.map((unit) => ({ ...unit, effort: '--x' })) }),
   ).toThrow()

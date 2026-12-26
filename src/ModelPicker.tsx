@@ -9,6 +9,7 @@ export function useModels(profile: Profile) {
   const [catalog, list] = useState<Catalog>({})
   const [faults, blame] = useState<Status>({})
   const { key } = profile
+  const saved = profile.settings?.server
   const ask = useCallback(
     (provider: Provider, given?: string) =>
       window.magi.models(provider, given).then(
@@ -24,14 +25,15 @@ export function useModels(profile: Profile) {
     [],
   )
   const detect = useCallback(
-    (given?: { key?: string }) => {
+    (given?: { key?: string; server?: string }) => {
       list({})
       blame({})
       for (const provider of installed) ask(provider)
+      if (given?.server ?? saved) ask('custom', given?.server)
       // Its catalogue is on the internet, so it is only read by those who use it.
       if (given?.key || key) ask('openrouter', given?.key)
     },
-    [ask, key],
+    [ask, key, saved],
   )
   useEffect(() => detect(), [detect])
   return { catalog, faults, detect, ask, asked: installed }
@@ -40,6 +42,7 @@ export function useModels(profile: Profile) {
 const hints: Record<Provider, string> = {
   ollama: 'Free and private. Larger models stay in character better.',
   local: 'Free and private. Keep its server open during a vote.',
+  custom: 'Runs on the server you entered in Settings.',
   claude: 'Hosted. Counts against your Claude account. Haiku answers fastest.',
   codex: 'Hosted. Counts against your Codex account.',
   opencode: 'Hosted. Uses the accounts connected in OpenCode. Free models have a usage limit.',
@@ -48,6 +51,7 @@ const hints: Record<Provider, string> = {
 const where: Record<Provider, string> = {
   ollama: 'this computer',
   local: 'this computer',
+  custom: 'your server',
   claude: 'hosted',
   codex: 'hosted',
   opencode: 'hosted',

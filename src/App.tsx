@@ -15,6 +15,7 @@ import { advance, deliberate, play, type SoundEvent } from './sound'
 import { playTypingSample, typingSample } from './typing-sound'
 import {
   defaults,
+  isHosted,
   providers,
   units,
   roles,
@@ -177,8 +178,8 @@ export default function App() {
   const busy = useRef(false)
   const settings = profile.settings ?? defaults
   const config = record?.config ?? settings.config
-  const localCount = config.filter((c) => !providers[c.provider].hosted).length
-  const remoteProviders = settings.config.filter((unit) => providers[unit.provider].hosted)
+  const localCount = config.filter((c) => !isHosted(c, settings.server)).length
+  const remoteProviders = settings.config.filter((unit) => isHosted(unit, settings.server))
   const remoteCount = remoteProviders.length
   const remoteNames = [...new Set(remoteProviders.map((unit) => providers[unit.provider].name))].join(
     ' and ',
@@ -202,8 +203,8 @@ export default function App() {
     events.flatMap((event) => (event.round === 1 && event.report ? [event.report] : []))
   ).filter((report) => report.exchange)
   const latestReply = replies.at(-1)
-  const checkProvider = settings.config[0].provider
-  const checkRemote = providers[checkProvider].hosted ? providers[checkProvider].name : ''
+  const checker = settings.config[0]
+  const checkRemote = isHosted(checker, settings.server) ? providers[checker.provider].name : ''
   const directory = 'operator@magi:~/dilemma$'
   const close = () => {
     if (checking) void window.magi.cancel()

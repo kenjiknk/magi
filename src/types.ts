@@ -10,20 +10,27 @@ export const sounds = [
   'pending',
   'error',
 ] as const
-export type Provider = 'ollama' | 'local' | 'openrouter' | 'claude' | 'codex' | 'opencode'
+export type Provider = 'ollama' | 'local' | 'custom' | 'openrouter' | 'claude' | 'codex' | 'opencode'
 export const providers: Record<Provider, { name: string; hosted: boolean }> = {
   ollama: { name: 'Ollama', hosted: false },
   local: { name: 'Local server', hosted: false },
+  custom: { name: 'Your server', hosted: true },
   claude: { name: 'Claude CLI', hosted: true },
   codex: { name: 'Codex CLI', hosted: true },
   opencode: { name: 'OpenCode', hosted: true },
   openrouter: { name: 'OpenRouter', hosted: true },
 }
+// A typed server can be on this computer too.
+export const isHosted = ({ provider }: Target, server = '') =>
+  provider === 'custom'
+    ? !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(server)
+    : providers[provider].hosted
 export type Model = { id: string; efforts: string[] }
 export type Target = { provider: Provider; model: string; effort?: string }
 export type Rule = 'majority' | 'unanimous'
 export type Settings = {
   config: Target[]
+  server?: string
   limit: number
   rule?: Rule
   crt: boolean

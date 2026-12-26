@@ -4,8 +4,8 @@ import { existsSync } from 'node:fs'
 import { PassThrough } from 'node:stream'
 import { expect, it, vi } from 'vitest'
 import { claudeModels, isClaudeModel, runClaude } from '../desktop/claude.mjs'
-import { localModels, localServer } from '../desktop/local.mjs'
-import { consult, onDevice } from '../desktop/council.mjs'
+import { customModels, localModels, localServer, serverAddress } from '../desktop/local.mjs'
+import { consult, onDevice, validate } from '../desktop/council.mjs'
 import { opencodeModels, runOpencode } from '../desktop/opencode.mjs'
 
 function cli(lines, failure) {
@@ -131,6 +131,20 @@ it('waits until OpenCode has listed every provider and stops its server', async 
   expect(child.kill).toHaveBeenCalled()
 })
 
+it('reads a typed server and asks for consent unless it is on this computer', async () => {
+  expect(serverAddress(' http://10.0.0.2:9000 ')).toBe('http://10.0.0.2:9000/v1')
+  expect(serverAddress('https://host/api/v1/')).toBe('https://host/api/v1')
+  for (const bad of ['', 'host:80', 'file:///etc/passwd', 'http://user:key@host/v1'])
+    expect(() => serverAddress(bad)).toThrow()
+  const request = vi.fn(async () => Response.json({ data: [{ id: 'gemma' }] }))
+  expect(await customModels('http://10.0.0.2:9000', request)).toEqual([{ id: 'gemma', efforts: [] }])
+  const unit = (address) => ({ provider: 'custom', model: 'gemma', address })
+  expect(onDevice(unit('http://localhost:9000/v1'))).toBe(true)
+  expect(onDevice(unit('http://localhost.example.com/v1'))).toBe(false)
+  expect(onDevice(unit(undefined))).toBe(false)
+  expect(() => validate('x', Array(3).fill(unit('http://10.0.0.2/v1')), 1024)).toThrow(/Confirm/)
+})
+
 it('sends the chosen effort in the form each provider expects', async () => {
   const answer = JSON.stringify({
     rationale: 'I stay.',
@@ -156,6 +170,8 @@ it('sends the chosen effort in the form each provider expects', async () => {
   expect(await sent({ provider: 'openrouter', model: 'a/b', effort: 'high' })).toMatchObject({
     reasoning: { effort: 'high' },
   })
+  const custom = { provider: 'custom', model: 'gemma', address: 'http://10.0.0.2:9000/v1' }
+  expect((await sent(custom)).url).toBe('http://10.0.0.2:9000/v1/chat/completions')
   const launch = cli([{ type: 'result', structured_output: {} }])
   await runClaude({ ...spec(), effort: 'max', launch })
   const args = launch.mock.calls[0][1]

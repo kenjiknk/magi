@@ -12,6 +12,35 @@ const ports = {
 const answering = (ids) =>
   [...new Set(ids)].filter((id) => !/embed/i.test(id)).map((id) => ({ id, efforts: [] }))
 
+// Another server the operator typed in, at the address its OpenAI interface uses.
+export function serverAddress(text) {
+  let url
+  try {
+    url = new URL(text.trim())
+  } catch {
+    throw Error('Enter the server as a full address, such as http://192.168.0.10:8000/v1.')
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search)
+    throw Error('Use an http or https address without a user name or key in it.')
+  return url.origin + (url.pathname === '/' ? '/v1' : url.pathname.replace(/\/+$/, ''))
+}
+export const isLoopback = (address) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(address ?? '')
+
+export async function customModels(text, request = fetch) {
+  const address = serverAddress(text)
+  try {
+    const response = await request(address + '/models', {
+      redirect: 'error',
+      signal: AbortSignal.timeout(5000),
+    })
+    const { data } = await response.json()
+    return answering(data.map((model) => model.id).filter((id) => typeof id === 'string'))
+  } catch {
+    throw Error('No models were found at ' + address + '. Check that the server is running.')
+  }
+}
+
 async function servers(request) {
   const found = await Promise.all(
     Object.keys(ports).map(async (port) => {

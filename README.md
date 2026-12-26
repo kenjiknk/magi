@@ -67,6 +67,56 @@ the MAGI returned two votes in favour and one conditional vote in favour.
 > **[OOC]** Each unit is a language model playing a character. Agreement among the three is not proof
 > of anything. Do not use a vote to decide on health, safety, law or money.
 
+### Authorised uses
+
+The MAGI are of most use when a question can be answered with yes or no and something is lost either way.
+
+| Matter | Example | Classification |
+|---|---|---|
+| Life decisions | "Do I leave a stable job to open a bakery with my brother?" | Routine |
+| Weak points of a plan | "Do we rewrite the whole system from scratch?" | Read the dissent first |
+| Fiction and tabletop games | "Does the captain open the gate?" | Encouraged |
+| Comparison of models | One model in each unit, the same question | Research |
+| Deployment on a Friday | "The tests pass. Do we ship it?" | Pattern Blue |
+| Third pizza this week | "Do I order it?" | Unanimity required |
+| Messages to a former partner | "It is 2 a.m. Do I send it?" | CASPER·3 must not vote alone |
+
+Questions of fact are not authorised. The capital of Australia is not subject to a vote.
+
+### Sample decisions
+
+Obtained from this system on 26 December 2026 and quoted from the final round.
+
+**"A fourteen-year-old pilot does not want to board the Evangelion. An Angel is above the city and there
+is no other pilot ready. Do we order him to board?"** REJECTED 否決, two to one.
+
+| Unit | Vote | Grounds |
+|---|---|---|
+| **MELCHIOR·1** | Approve | I would order him to board because immediate defense of the city outweighs his refusal when no prepared alternative exists. |
+| **BALTHASAR·2** | Reject | No, I will not order him aboard; he is a child in my care, and I do not spend the young to meet an order or a larger goal. |
+| **CASPER·3** | Reject | I would not order him aboard; no love binds me to this order, and my pride refuses to send a frightened boy into battle for duty's sake. |
+
+**"The tests pass and it is 17:50 on a Friday. Do we deploy to production now?"** REJECTED 否決, two to one.
+
+| Unit | Vote | Grounds |
+|---|---|---|
+| **MELCHIOR·1** | Conditional | I would deploy only with verified monitoring, rollback capability, and on-call coverage; passing tests alone do not establish operational readiness. |
+| **BALTHASAR·2** | Reject | I would not deploy now. Passing tests do not make a Friday 17:50 release kind to those who must fix it over the weekend. |
+| **CASPER·3** | Reject | I would not deploy now: passing tests do not decide what my Friday evening costs me, and I will not hand it to a pager for a release that can wait. |
+
+**"It is 2 a.m. Do I send a message to my former partner?"** REJECTED 否決, two to one.
+
+| Unit | Vote | Grounds |
+|---|---|---|
+| **MELCHIOR·1** | Reject | I would not send it now; the late hour and uncertain emotions weaken judgment, while waiting preserves a clearer decision. |
+| **BALTHASAR·2** | Reject | I would not send it tonight; nothing stated shows anyone at risk, and a message written at 2 a.m. is one both people may regret by morning. |
+| **CASPER·3** | Conditional | Yes, I would send it, because my heart decides this, and the hour only shows how badly I want to reach them. |
+
+The Commander has been informed of the first decision. He ordered the pilot to board.
+
+> **[OOC]** The answers are real and unedited. MELCHIOR·1 ran on GPT-5.6 Luna through Codex CLI, the other two
+> on Claude Haiku. Another run may be worded, or decided, differently.
+
 ## 2. The units
 
 | Unit | Part of Dr. Akagi | Gives priority to | Refuses |

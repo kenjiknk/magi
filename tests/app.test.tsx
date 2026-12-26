@@ -309,6 +309,13 @@ it('recalls earlier proposals with the arrows and lists installed models at once
   await act(async () => root.unmount())
 })
 
+const choose = async (label: string, value: string) => {
+  const list = document.querySelector<HTMLSelectElement>('select[aria-label="' + label + '"]')!
+  await act(async () => {
+    list.value = value
+    list.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+}
 const key = (options: KeyboardEventInit) =>
   act(async () => void window.dispatchEvent(new KeyboardEvent('keydown', options)))
 const machine = async (provider: string) => {
@@ -332,4 +339,23 @@ it('suggests a free model on the first visit, and never a hosted one', async () 
     expect(lists.map((list) => list.value)).toEqual([value, value, value])
     await act(async () => root.unmount())
   }
+})
+
+it('changes the model of one unit from the panel and leaves the others alone', async () => {
+  const root = createRoot(document.body)
+  const config = Array.from({ length: 3 }, () => ({ provider: 'ollama', model: 'small' }))
+  const settings = { config, limit: 1024, crt: true, motion: false, volume: 0 }
+  const save = vi.fn(async (settings) => ({ settings, sounds: [] }))
+  Object.assign(window, {
+    magi: { load: async () => ({ settings, sounds: [] }), listen: () => vi.fn(), models: machine, save },
+  })
+  await act(async () => root.render(<App />))
+  await key({ key: '3', ctrlKey: true })
+  await choose('CASPER-3 model', 'claude/haiku')
+  expect(save).toHaveBeenCalledWith({
+    ...settings,
+    config: [config[0], config[1], { provider: 'claude', model: 'haiku' }],
+  })
+  expect(document.querySelector('.unit-model')!.textContent).toContain('Used from the next vote')
+  await act(async () => root.unmount())
 })

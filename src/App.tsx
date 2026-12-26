@@ -8,6 +8,7 @@ import { EvaShell } from './components/evangelion/shell'
 import { Deliberation, type DeliberationTab } from './Deliberation'
 import { Log } from './Log'
 import { Manual } from './Manual'
+import { ModelPicker, useInstalledModels } from './ModelPicker'
 import { EvaStatusPlate } from './components/evangelion/sync/status-plate'
 import { ruleOf, summary, voteKanji } from './verdict'
 import { advance, deliberate, play, type SoundEvent } from './sound'
@@ -27,13 +28,64 @@ import {
   type Report,
 } from './types'
 
+// Chooses the model of one unit from the panel. It is saved at once.
+function UnitModel({
+  index,
+  profile,
+  change,
+  busy,
+  openSettings,
+}: {
+  index: number
+  profile: Profile
+  change: (value: Profile) => void
+  busy: boolean
+  openSettings: () => void
+}) {
+  const { catalog } = useInstalledModels()
+  const [status, note] = useState('')
+  const settings = profile.settings ?? defaults
+  return (
+    <section className="unit-model">
+      <h3>
+        Model <span lang="ja">思考基盤</span>
+      </h3>
+      <ModelPicker
+        unit={units[index]}
+        target={settings.config[index]}
+        catalog={catalog}
+        disabled={busy}
+        other={{ label: 'More options in Settings…', pick: openSettings }}
+        choose={async (chosen) => {
+          // Before the first save the other units have no model yet, so they start with this one.
+          const config = settings.config.map((unit, i) => (i === index || !unit.model ? chosen : unit))
+          try {
+            change(await window.magi.save({ ...settings, config }))
+            note(
+              profile.settings
+                ? 'Saved. Used from the next vote.'
+                : 'Saved for all three units. Open each one to change it.',
+            )
+          } catch (error) {
+            note(message(error))
+          }
+        }}
+      />
+      <p role="status" className="hint">
+        {busy ? 'The model can be changed after the vote.' : status}
+      </p>
+    </section>
+  )
+}
+
 function Analysis({ index, reports, model }: { index: number; reports: Report[]; model?: string }) {
   return (
     <>
       <h3>
-        {roles[index]} / {model || 'No model selected'}
+        {roles[index]}
+        {reports.length > 0 && ' / ' + model}
       </h3>
-      {!reports.length && <p>No report available for this unit.</p>}
+      {!reports.length && <p>The report of this unit appears here after a vote.</p>}
       {reports.map((r, n) => (
         <section key={n}>
           <div className="report-head">
@@ -585,15 +637,24 @@ export default function App() {
               </>
             )}
             {typeof overlay === 'number' && (
-              <Analysis
-                index={overlay}
-                model={config[overlay].model}
-                reports={
-                  record
-                    ? record.rounds.map((rs) => rs[overlay])
-                    : events.flatMap((e) => (e.index === overlay && e.report ? [e.report] : []))
-                }
-              />
+              <>
+                <UnitModel
+                  index={overlay}
+                  profile={profile}
+                  change={change}
+                  busy={running}
+                  openSettings={() => show('settings')}
+                />
+                <Analysis
+                  index={overlay}
+                  model={config[overlay].model}
+                  reports={
+                    record
+                      ? record.rounds.map((rs) => rs[overlay])
+                      : events.flatMap((e) => (e.index === overlay && e.report ? [e.report] : []))
+                  }
+                />
+              </>
             )}
           </EvaShell>
         )}

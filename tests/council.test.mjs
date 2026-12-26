@@ -1,5 +1,6 @@
 import { it, expect, vi } from 'vitest'
 import { deliberate, consult, parseReport, resolve, validate, units } from '../desktop/council.mjs'
+import { languageOf } from '../desktop/language.mjs'
 import { openLog } from '../desktop/log.mjs'
 const config = units.map((_, i) => ({ provider: 'ollama', model: 'local-' + i }))
 const report = (vote) => ({ vote, rationale: 'Basis', risk: 'Uncertainty', condition: 'Evidence' })
@@ -404,4 +405,27 @@ it('handles OpenRouter SSE and never forwards reasoning frames', async () => {
     'The note says "wait".',
   ])
   expect(JSON.stringify(onPreview.mock.calls)).not.toContain('PRIVATE_MARKER')
+})
+
+it.each([
+  ['Você abandona o posto para salvar a pessoa que ama?', 'Portuguese'],
+  ['Devo largar meu emprego estável para abrir uma padaria com meu irmão?', 'Portuguese'],
+  ['¿Entregas a tu hijo para salvar la ciudad y los demás?', 'Spanish'],
+  ['Would you give the seat to Ren?', 'English'],
+  ['Dois-je quitter mon travail pour vivre avec ma famille ?', 'French'],
+  ['Soll ich meine Stadt für die Liebe verlassen?', 'German'],
+  ['Devo lasciare il lavoro per vivere con mia figlia?', 'Italian'],
+  ['街を救うために門を閉じますか？', 'Japanese'],
+  ['Ren?', undefined],
+])('names the language of %s', (text, language) => expect(languageOf(text)).toBe(language))
+it('tells every unit which language to answer in', async () => {
+  const request = vi.fn(async () =>
+    Response.json({ message: { content: JSON.stringify(modelReport('character_takes_option')) } }),
+  )
+  const { signal } = new AbortController()
+  const spec = { target: config[0], index: 0, limit: 1024, signal, request }
+  await consult({ ...spec, proposal: 'Você fecha o portão para salvar uma cidade?' })
+  const [system, user] = JSON.parse(request.mock.calls[0][1].body).messages
+  expect(system.content).toContain('every text field in Portuguese')
+  expect(JSON.parse(user.content).task).toContain('Write in Portuguese.')
 })

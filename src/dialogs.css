@@ -220,3 +220,68 @@ dialog:has(.dialog-stage nav) {
 .detected dd[data-found='true'] {
   color: var(--eu-mint);
 }
+.manual {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 1.6rem;
+  color: var(--text);
+}
+.manual nav {
+  position: sticky;
+  top: 5rem;
+  align-self: start;
+  display: grid;
+}
+.manual nav button {
+  text-align: start;
+}
+.manual nav button + button {
+  border-block-start: 0;
+}
+.manual nav button span {
+  opacity: 0.7;
+}
+.manual h3 {
+  color: var(--orange);
+  font-size: 1.5rem;
+}
+.manual li {
+  margin-block: 0.45rem;
+}
+.manual ol,
+.manual ul {
+  padding-inline-start: 1.5rem;
+}
+.manual li::marker {
+  color: var(--orange);
+}
+.manual strong {
+  margin: 0;
+  color: var(--orange);
+}
+.manual blockquote {
+  margin: 1rem 0;
+  border-inline-start: 3px solid var(--aqua);
+  padding: 0.2rem 1rem;
+  color: var(--aqua);
+}
+.manual kbd {
+  margin: 0;
+  border-color: var(--line);
+  color: var(--orange);
+  font-size: 0.95em;
+  white-space: nowrap;
+}
+.manual .eu-table {
+  margin-block: 1rem;
+}
+.dialog-stage .manual .eu-table td {
+  text-align: start;
+  white-space: normal;
+}
+@media (max-width: 1000px) {
+  .manual {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+}

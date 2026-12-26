@@ -7,6 +7,7 @@ import { EvaAlertFlash } from './components/evangelion/alert-flash'
 import { EvaShell } from './components/evangelion/shell'
 import { Deliberation, type DeliberationTab } from './Deliberation'
 import { Log } from './Log'
+import { Manual } from './Manual'
 import { EvaStatusPlate } from './components/evangelion/sync/status-plate'
 import { ruleOf, summary, voteKanji } from './verdict'
 import { advance, deliberate, play, type SoundEvent } from './sound'
@@ -85,8 +86,9 @@ const titles = {
   history: ['DECISION LOG', '決議記録'],
   deliberation: ['DELIBERATION', '審議'],
   consent: ['EXTERNAL TRANSMISSION', '外部送信'],
+  manual: ['OPERATIONS MANUAL', '操作手引'],
 }
-type Overlay = 'settings' | 'history' | 'consent' | 'deliberation' | number
+type Overlay = 'settings' | 'history' | 'consent' | 'deliberation' | 'manual' | number
 const voteTone = {
   approve: 'ok',
   conditional: 'warn',
@@ -162,6 +164,10 @@ export default function App() {
     selectReply(from)
     show('deliberation')
   }
+  const review = () =>
+    openDeliberation(
+      record ? 'Verdict' : replies.length || running ? 'Exchanges' : branch ? 'Compare' : 'Context',
+    )
   function restoreContext(next: Context) {
     setContext(next)
     setQuestion(next.clarification?.question ?? '')
@@ -347,14 +353,18 @@ export default function App() {
       }
       if (overlay !== undefined) return
       if (e.key === 'F11') window.magi.fullscreen()
-      else if (e.ctrlKey && e.key === ',' && !running) show('settings')
-      else if (e.ctrlKey && e.key === 'h' && !running) show('history')
+      else if (e.key === 'F1') show('manual')
+      else if (e.key === 'F2') setLive((value) => !value)
+      else if (e.key === 'F3') review()
+      else if ((e.key === 'F5' || (e.ctrlKey && e.key === ',')) && !running) show('settings')
+      else if ((e.key === 'F4' || (e.ctrlKey && e.key === 'h')) && !running) show('history')
       else if (
         e.key === 'Enter' &&
         (e.ctrlKey || (e.target === input.current && !e.shiftKey && !e.isComposing))
       )
         submit()
-      else if (/^[123]$/.test(e.key) && e.target !== input.current) show(Number(e.key) - 1)
+      else if (/^[123]$/.test(e.key) && (e.ctrlKey || e.target !== input.current))
+        show(Number(e.key) - 1)
       else return
       e.preventDefault()
     }
@@ -457,7 +467,7 @@ export default function App() {
                     : record
                       ? summary(record)
                       : !profile.settings
-                        ? 'Configure units to begin'
+                        ? 'No models selected. F5 opens Settings, F1 the manual.'
                         : audioError
                           ? 'Check audio clips'
                           : '')}
@@ -474,36 +484,24 @@ export default function App() {
             </div>
           </div>
           <footer>
-            <button
-              className="live-toggle"
-              aria-pressed={live}
-              onClick={() => setLive((value) => !value)}
-            >
-              Live Console
+            <button onClick={() => show('manual')}>
+              <kbd>F1</kbd> Manual
             </button>
-            <button
-              onClick={() =>
-                openDeliberation(
-                  record
-                    ? 'Verdict'
-                    : replies.length || running
-                      ? 'Exchanges'
-                      : branch
-                        ? 'Compare'
-                        : 'Context',
-                )
-              }
-            >
-              Deliberation{context.attachments.length ? ' · ' + context.attachments.length : ''}
+            <button aria-pressed={live} onClick={() => setLive((value) => !value)}>
+              <kbd>F2</kbd> Live Console
+            </button>
+            <button onClick={review}>
+              <kbd>F3</kbd> Deliberation
+              {context.attachments.length ? ' · ' + context.attachments.length : ''}
             </button>
             <button onClick={() => show('history')} disabled={running}>
-              Log <kbd>Ctrl H</kbd>
+              <kbd>F4</kbd> Log
             </button>
             <button onClick={() => show('settings')} disabled={running}>
-              Settings <kbd>Ctrl ,</kbd>
+              <kbd>F5</kbd> Settings
             </button>
             <button onClick={() => window.magi.fullscreen()}>
-              Screen <kbd>F11</kbd>
+              <kbd>F11</kbd> Screen
             </button>
           </footer>
         </div>
@@ -531,6 +529,7 @@ export default function App() {
               </button>
             </header>
             {overlay === 'settings' && <Configuration profile={profile} change={change} close={close} />}
+            {overlay === 'manual' && <Manual />}
             {overlay === 'history' && (
               <Log
                 read={view}

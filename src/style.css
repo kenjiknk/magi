@@ -392,7 +392,7 @@ header {
   justify-content: space-between;
 }
 footer {
-  justify-content: flex-end;
+  justify-content: flex-start;
   min-height: 2.55rem;
   font-size: max(0.82rem, 12px);
   gap: 0.4rem;
@@ -403,10 +403,18 @@ header button {
   border: 1px solid transparent;
   padding: 0.5rem;
 }
-footer select {
-  width: auto;
-  margin-right: auto;
-  padding: 0.36rem 0.4rem;
+/* A row of function keys, as at the foot of an old terminal. */
+footer kbd {
+  margin: 0 0.35em 0 0;
+  border: 0;
+  padding: 0.05em 0.35em;
+  background: var(--muted);
+  color: var(--ink);
+  font-size: 1em;
+}
+footer button:is(:hover:not(:disabled), [aria-pressed='true']) kbd {
+  background: var(--ink);
+  color: var(--orange);
 }
 dialog {
   background: #100c08;

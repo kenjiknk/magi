@@ -3,9 +3,6 @@
  * Colour only ever reports a state: green nominal, amber raised, red critical. Blue is the
  * second trace of a chart and, as on the panel, a unit at rest.
  */
-.live-toggle {
-  margin-inline-end: auto;
-}
 .live-mode .workstation {
   width: min(100%, 2100px);
   row-gap: 8px;

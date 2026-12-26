@@ -43,6 +43,15 @@ it('shows the console and opens the log, unit and settings from the keyboard', a
   await press('Escape')
   await press(',', true)
   expect(document.body.textContent).toContain('SYSTEM CONFIGURATION')
+  await press('Escape')
+  await press('F1')
+  expect(document.body.textContent).toContain('OPERATIONS MANUAL')
+  const chapters = document.querySelectorAll<HTMLButtonElement>('[aria-label="Chapters"] button')
+  for (const chapter of chapters) {
+    await act(async () => chapter.click())
+    // Every mark of the source is drawn, none is left as text.
+    expect(document.querySelector('.manual article')!.textContent).not.toMatch(/\*\*|`|\|/)
+  }
   await act(async () => root.unmount())
 })
 it('requests consent on mixed votes, renders the result and shows both reports', async () => {
@@ -259,4 +268,38 @@ it('plays Bucklespring press and release sounds only for proposal typing', async
     vi.unstubAllGlobals()
     await act(async () => root.unmount())
   }
+})
+
+it('recalls earlier proposals with the arrows and lists installed models at once', async () => {
+  const root = createRoot(document.body)
+  const config = Array.from({ length: 3 }, () => ({ provider: 'ollama', model: 'small' }))
+  const settings = { config, limit: 1024, crt: true, motion: false, volume: 0 }
+  Object.assign(window, {
+    magi: {
+      load: async () => ({ settings, sounds: [] }),
+      listen: () => vi.fn(),
+      history: async () => ['Second?', 'First?', 'First?'].map((proposal) => ({ proposal })),
+      models: async (provider: string) => {
+        if (provider === 'claude') return ['haiku', 'opus']
+        if (provider === 'ollama') return ['small', 'large']
+        throw Error(provider + ' is missing.')
+      },
+    },
+  })
+  await act(async () => root.render(<App />))
+  const field = document.querySelector('textarea')!
+  const arrow = (key: string) =>
+    act(async () => void field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })))
+  const seen: string[] = []
+  for (const key of ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown']) {
+    await arrow(key)
+    seen.push(field.value)
+  }
+  expect(seen).toEqual(['Second?', 'First?', 'First?', 'Second?', ''])
+  await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F5' })))
+  const found = document.querySelector('.detected')!.textContent
+  expect(found).toContain('small, large')
+  expect(found).toContain('haiku, opus')
+  expect(found).toContain('codex is missing.')
+  await act(async () => root.unmount())
 })

@@ -3,8 +3,8 @@ import { deliberate, consult, parseReport, resolve, validate, units } from '../d
 import { openLog } from '../desktop/log.mjs'
 const config = units.map((_, i) => ({ provider: 'ollama', model: 'local-' + i }))
 const report = (vote) => ({ vote, rationale: 'Basis', risk: 'Uncertainty', condition: 'Evidence' })
-const modelReport = (decision) => ({
-  decision,
+const modelReport = (verdict) => ({
+  verdict,
   rationale: 'Basis',
   risk: 'Uncertainty',
   condition: 'Evidence',
@@ -153,6 +153,16 @@ it('counts votes, changes in review and agreement between units', async () => {
   expect(stats.pairs.map((pair) => pair.agreed)).toEqual([1, 2, 1])
   log.close()
 })
+it('accepts an empty condition unless the vote depends on it', () => {
+  const answer = (verdict) => JSON.stringify({ ...modelReport(verdict), condition: '' })
+  expect(parseReport(answer('character_takes_option')).vote).toBe('approve')
+  expect(() => parseReport(answer('character_takes_option_on_condition'))).toThrow(/Incomplete/)
+})
+it('settles in one round when a conditional yes joins the approvals, as in Operation Yashima', async () => {
+  const result = await run(['approve', 'conditional', 'approve'])
+  expect(result.outcome).toBe('approved')
+  expect(result.rounds).toHaveLength(1)
+})
 it.each(['ollama', 'openrouter'])(
   'uses the %s contract and keeps credentials local to the remote adapter',
   async (provider) => {
@@ -174,7 +184,7 @@ it.each(['ollama', 'openrouter'])(
     const payload = JSON.parse(request.mock.calls[0][1].body)
     const outputSchema =
       provider === 'ollama' ? payload.format : payload.response_format.json_schema.schema
-    expect(outputSchema.properties.decision.enum).toEqual([
+    expect(outputSchema.properties.verdict.enum).toEqual([
       'character_takes_option',
       'character_takes_option_on_condition',
       'character_declines_option',
@@ -234,7 +244,7 @@ it('keeps fictional analysis and the unit’s priorities explicit during both ro
     const input = JSON.parse(body.messages[1].content)
     expect(input.proposal).toBe(scenario)
     if (spec.previous) {
-      expect(input.previous.map(({ decision }) => decision)).toEqual([
+      expect(input.previous.map(({ verdict }) => verdict)).toEqual([
         'character_declines_option',
         'character_takes_option',
         'character_declines_option',
@@ -272,7 +282,7 @@ it('requires disclosure consent for Codex and passes the unit prompt to its CLI 
   expect(call.system).toContain('BALTHASAR-2')
   expect(call.system).toContain('special duty to your child')
   expect(JSON.parse(call.input).proposal).toBe('Fictional choice')
-  expect(call.schema.properties.decision.enum).toContain('character_takes_option')
+  expect(call.schema.properties.verdict.enum).toContain('character_takes_option')
 })
 
 it('returns a review reply to a real peer and shares attached fiction as reference data', async () => {
@@ -320,7 +330,7 @@ it('publishes only in-character text from an Ollama stream before the final vote
     {
       message: {
         content:
-          'take the option.","risk":"Delay","condition":"A safer path","decision":"character_takes_option"}',
+          'take the option.","risk":"Delay","condition":"A safer path","verdict":"character_takes_option"}',
       },
       done: true,
     },
@@ -365,7 +375,7 @@ it('handles OpenRouter SSE and never forwards reasoning frames', async () => {
         {
           delta: {
             content:
-              '.","risk":"Delay","condition":"New evidence","decision":"character_declines_option"}',
+              '.","risk":"Delay","condition":"New evidence","verdict":"character_declines_option"}',
           },
         },
       ],

@@ -80,7 +80,7 @@ it('checks that a custom model is local before transmitting the proposal', async
   expect(invoke('history', '')).toHaveLength(0)
 })
 it('disregards the legacy mode argument, sends all three personas, and reopens the record', async () => {
-  const report = { decision: 'character_takes_option', rationale: 'OK', risk: 'Low', condition: 'None' }
+  const report = { verdict: 'character_takes_option', rationale: 'OK', risk: 'Low', condition: 'None' }
   const request = vi.fn(async () => ({
     ok: true,
     json: async () => ({ message: { content: JSON.stringify(report) } }),
@@ -122,7 +122,7 @@ it('checks one missing fact without writing a vote, then saves context and a var
     question: 'Can someone wait safely?',
     answer: 'Yes, a second shuttle arrives shortly.',
   }
-  const report = { decision: 'character_takes_option', rationale: 'OK', risk: 'Low', condition: 'None' }
+  const report = { verdict: 'character_takes_option', rationale: 'OK', risk: 'Low', condition: 'None' }
   const request = vi.fn(async (url, options) => {
     const body = JSON.parse(options.body)
     if (url.endsWith('/show')) return { ok: true, json: async () => ({}) }

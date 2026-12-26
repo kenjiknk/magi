@@ -45,10 +45,24 @@ function Analysis({ index, reports, model }: { index: number; reports: Report[];
           {r.vote !== 'offline' && (
             <>
               <p>{r.rationale}</p>
-              <strong>Main risk</strong>
-              <p>{r.risk}</p>
-              <strong>Reconsider if</strong>
-              <p>{r.condition}</p>
+              {r.risk && (
+                <>
+                  <strong>Main risk</strong>
+                  <p>{r.risk}</p>
+                </>
+              )}
+              {r.condition && (
+                <>
+                  <strong>{r.vote === 'conditional' ? 'Only if' : 'Reconsider if'}</strong>
+                  <p>{r.condition}</p>
+                </>
+              )}
+              {r.exchange && (
+                <>
+                  <strong>To {r.exchange.to}</strong>
+                  <p>{r.exchange.reply}</p>
+                </>
+              )}
             </>
           )}
         </section>

@@ -11,6 +11,7 @@ const outcomes: Record<Decision['outcome'], [EvaStatusTone, string]> = {
 }
 
 function Position({ report, field }: { report: Report; field: 'rationale' | 'risk' | 'condition' }) {
+  if (!report[field]) return null
   return (
     <p>
       <strong>{report.unit}</strong> {report[field]}
@@ -82,7 +83,7 @@ export function Verdict({ record }: { record: Decision }) {
             {against.map((report) => (
               <div key={report.unit}>
                 <Position report={report} field="rationale" />
-                <p className="verdict-risk">{report.risk}</p>
+                {report.risk && <p className="verdict-risk">{report.risk}</p>}
               </div>
             ))}
           </>

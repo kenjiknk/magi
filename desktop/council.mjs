@@ -22,10 +22,11 @@ const fields = ['rationale', 'risk', 'condition']
 const schema = {
   type: 'object',
   additionalProperties: false,
-  required: [...fields, 'decision'],
+  // Ollama writes the fields in alphabetical order, so this name keeps the vote after its reasons.
+  required: [...fields, 'verdict'],
   properties: {
     ...Object.fromEntries(fields.map((k) => [k, { type: 'string' }])),
-    decision: { type: 'string', enum: Object.keys(decisionVotes) },
+    verdict: { type: 'string', enum: Object.keys(decisionVotes) },
   },
 }
 
@@ -59,13 +60,16 @@ export function parseReport(raw) {
     throw Error('Invalid JSON. Check model support and token limit.')
   }
   if (
-    typeof obj?.decision !== 'string' ||
-    !Object.hasOwn(decisionVotes, obj.decision) ||
-    fields.some((k) => typeof obj[k] !== 'string' || !obj[k].trim() || obj[k].length > 4000)
+    typeof obj?.verdict !== 'string' ||
+    !Object.hasOwn(decisionVotes, obj.verdict) ||
+    fields.some((k) => typeof obj[k] !== 'string' || obj[k].length > 4000) ||
+    // Small models leave a field empty now and then. Only these make a vote meaningless.
+    !obj.rationale.trim() ||
+    (decisionVotes[obj.verdict] === 'conditional' && !obj.condition.trim())
   )
     throw Error('Incomplete report. Try a structured-output model or increase the token limit.')
-  const { decision, rationale, risk, condition } = obj
-  return { vote: decisionVotes[decision], rationale, risk, condition }
+  const { verdict, rationale, risk, condition } = obj
+  return { vote: decisionVotes[verdict], rationale, risk, condition }
 }
 async function requestResponse(provider, path, token, signal, request, body) {
   if (!Object.hasOwn(base, provider)) throw Error('Unknown provider.')
@@ -243,7 +247,7 @@ export async function consult({
   ].join(' ')
   const peerReports = previous?.map(({ vote, ...report }) => ({
     ...report,
-    decision: voteDecisions[vote],
+    verdict: voteDecisions[vote],
   }))
   const input = JSON.stringify({
     proposal,

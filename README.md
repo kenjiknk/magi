@@ -31,7 +31,7 @@ its grounds, its dissent and its conditions.
 <tr><td><b>Basis</b></td><td>Personality transplant, carried here by language models</td></tr>
 <tr><td><b>Decision rule</b></td><td>Majority (default) or unanimity</td></tr>
 <tr><td><b>Rounds</b></td><td>One, or two when the units disagree</td></tr>
-<tr><td><b>Model interfaces</b></td><td>Ollama, local servers, Claude CLI, Codex CLI, OpenRouter</td></tr>
+<tr><td><b>Model interfaces</b></td><td>Ollama, local servers, Claude CLI, Codex CLI, OpenCode, OpenRouter</td></tr>
 <tr><td><b>Platform</b></td><td>Linux desktop</td></tr>
 <tr><td><b>Licence</b></td><td>GPL-3.0-or-later</td></tr>
 </table>
@@ -218,9 +218,10 @@ ollama pull qwen3:4b-instruct
 If Claude Code or Codex is already installed and signed in, nothing else is needed.
 
 **Step 3.** Press `F5`. The console finds every model that is ready and suggests one that runs on this
-computer. Keep it, or assign another to each unit from the list.
+computer. Keep it, or assign another to each unit from the list, which can be searched. **Test** shows
+whether a model works before it votes.
 
-![Settings: one list of models for each unit, and what was found on this computer](docs/settings.png)
+![Settings: the list of models of MELCHIOR-1 is open, with its search field, effort and test](docs/settings.png)
 <sub>**Fig. 7.** Assignment of models.</sub>
 
 **Step 4.** Choose the decision rule and select **Save settings**.
@@ -268,7 +269,13 @@ Do not ask "A or B?". The units cannot tell which of the two a yes would mean.
 | **Local server** | On this computer | LM Studio, Jan, llama.cpp, vLLM or KoboldCpp, serving on its usual port | Automatic |
 | **Claude CLI** | Hosted | Claude Code, signed in | Automatic |
 | **Codex CLI** | Hosted | Codex, signed in | Automatic |
-| **OpenRouter** | Hosted | An API key | On request |
+| **OpenCode** | Hosted | OpenCode, with its connected accounts or its free models | Automatic |
+| **Your server** | Where it is run | Any server that speaks the OpenAI format without a key | At the address given in Settings |
+| **OpenRouter** | Hosted | An API key | Once the key is entered |
+
+**Effort.** Models that can think before they answer show the levels they offer. More effort takes longer
+and uses more of an account. **Test** puts one short question to a unit and reports whether the model
+answers correctly, and in how many seconds.
 
 Each unit may use a different interface and model. Units on this computer answer in turn, and hosted
 units answer together. A vote takes three to six requests, and each failed one is repeated once. Hosted
@@ -279,7 +286,8 @@ votes may consume credit or count against account limits.
 - Units on this computer transmit nothing outside it.
 - Hosted units require authorisation at **every** vote. They receive the proposal, its attachments and,
   during review, the reports of the other units.
-- Claude CLI and Codex CLI run in an empty folder, without tools, extensions or saved sessions.
+- Claude CLI, Codex CLI and OpenCode run in an empty folder, without tools or extensions. No session is
+  kept. OpenCode saves each one, so MAGI deletes it after the answer.
 - The API key is stored only if the system keyring can encrypt it. Otherwise it lasts for the session.
 - The log is a local SQLite file in `~/.config/MAGI`. Only the operator's account can read it, but it
   is **not encrypted**.
@@ -292,7 +300,7 @@ votes may consume credit or count against account limits.
 | No models found | Start Ollama or the local server, then select **Search again** |
 | 通信途絶 on one unit | Open its report for the cause. The model may be too small for structured answers, or the token limit too low. |
 | Units always agree | Assign a larger model, or a different one to each unit |
-| Claude CLI or Codex CLI fails | Run it once in a terminal and confirm that it is signed in |
+| Claude CLI, Codex CLI or OpenCode fails | Run it once in a terminal and confirm that it is signed in |
 | Kanji drawn in the wrong typeface | Install Noto Serif CJK JP |
 
 ## 12. Maintenance
@@ -311,7 +319,7 @@ is installed system-wide.
 | Path | Contents |
 |---|---|
 | `desktop/council.mjs` | The three personalities, the rounds and the decision rules |
-| `desktop/claude.mjs`, `codex.mjs`, `local.mjs` | Model interfaces |
+| `desktop/claude.mjs`, `codex.mjs`, `opencode.mjs`, `local.mjs` | Model interfaces |
 | `desktop/main.mjs`, `log.mjs`, `metrics.mjs` | Desktop process, decision log, host readings |
 | `src/Panel.tsx`, `LiveConsole.tsx`, `Boot.tsx` | Main display, Live Console, start-up |
 | `src/Verdict.tsx`, `Deliberation.tsx`, `Log.tsx` | Verdict, context and comparison, log |

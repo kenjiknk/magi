@@ -70,9 +70,15 @@ The colour of a unit is its state: blue at rest, blinking green while it answers
 | Local server | On this computer | LM Studio, Jan, llama.cpp, vLLM or KoboldCpp, with its server running on its usual port |
 | Claude CLI | Hosted | Claude Code, installed and signed in |
 | Codex CLI | Hosted | Codex, installed and signed in |
+| OpenCode | Hosted | OpenCode, installed. It uses the accounts connected in it, or its free models, which have a usage limit. |
+| Your server | Where you run it | Any server that speaks the OpenAI format without a key. Enter its address in Settings. |
 | OpenRouter | Hosted | An API key |
 
-One list holds every model that was found, grouped by where it runs. For OpenRouter, or a model that is not listed, choose **OpenRouter or another name…** in Settings.
+One list holds every model that was found, grouped by where it runs. Type to search it, for example `qwen` or `claude haiku`. A name that is not in the list can be used too: type it in full and choose its provider. OpenRouter models appear once its key is entered.
+
+**Effort** is how long a model thinks before it votes. It appears for models that offer it, with the levels each one has. More effort takes longer and uses more of an account. `automatic` leaves the choice to the model.
+
+**Test** asks the unit one short question and shows how long the answer took. Use it before a vote to see whether a model works.
 
 Each unit can use a different provider. Local units answer one after another, and hosted ones answer together. A vote makes three to six requests, and repeats each failed one once.
 
@@ -108,8 +114,9 @@ Larger models keep the characters apart much better than small ones, which may a
 | No models found | Start Ollama or your local server, then press **Search again** in Settings |
 | A unit goes offline | Open its report to see the cause. Often the model is too small for structured answers, or its token limit is too low. |
 | The units always agree | Use a larger model, or a different model for each unit |
-| Votes are slow | Use smaller local models, or hosted ones |
-| Claude or Codex fails | Run `claude` or `codex` in a terminal and check that you are signed in |
+| Votes are slow | Lower the effort, or use smaller local models or hosted ones |
+| Claude, Codex or OpenCode fails | Run it once in a terminal and check that you are signed in |
+| OpenCode reports a usage limit | Its free models are used up for now. Wait, connect an account in OpenCode, or choose another model. |
 | Kanji look wrong | Install Noto Serif CJK JP |
 
 The MAGI perform characters. Their agreement is not proof, so check real decisions elsewhere.

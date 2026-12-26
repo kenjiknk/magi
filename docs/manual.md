@@ -114,7 +114,7 @@ Larger models keep the characters apart much better than small ones, which may a
 | No models found | Start Ollama or your local server, then press **Search again** in Settings |
 | A unit goes offline | Open its report to see the cause. Often the model is too small for structured answers, or its token limit is too low. |
 | The units always agree | Use a larger model, or a different model for each unit |
-| Votes are slow | Lower the effort, or use smaller local models or hosted ones |
+| Votes are slow | On a laptop, plug it in and leave the power saving mode. Lower the effort, or use smaller local models or hosted ones |
 | Claude, Codex or OpenCode fails | Run it once in a terminal and check that you are signed in |
 | OpenCode reports a usage limit | Its free models are used up for now. Wait, connect an account in OpenCode, or choose another model. |
 | Kanji look wrong | Install Noto Serif CJK JP |

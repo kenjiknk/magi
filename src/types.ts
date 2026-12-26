@@ -130,6 +130,12 @@ declare global {
       clarify(proposal: string, consent: boolean, context: Context): Promise<string | null>
       cancel(): Promise<void>
       models(provider: Provider, given?: string): Promise<Model[]>
+      test(
+        index: number,
+        unit: Target,
+        key?: string,
+        server?: string,
+      ): Promise<{ vote: Vote; rationale: string; time: number } | null>
       fullscreen(): Promise<void>
       listen(handler: (event: Update) => void): () => void
       sound(event: string): Promise<Uint8Array>

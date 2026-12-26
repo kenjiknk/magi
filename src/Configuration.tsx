@@ -88,6 +88,7 @@ export function Configuration({
                   target={unit}
                   catalog={catalog}
                   choose={(next) => update(i, next)}
+                  given={given}
                 />
                 {i === 0 && (
                   <button

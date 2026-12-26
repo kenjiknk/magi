@@ -15,6 +15,7 @@ import {
   deliberate,
   models,
   onDevice,
+  rehearse,
   rules,
   validate,
   checkLocalModels,
@@ -152,6 +153,26 @@ async function boot() {
     },
     models: (provider, given) =>
       models(provider, given || (provider === 'custom' ? (settings?.server ?? '') : token)),
+    // Pressing Test is the consent, because only a fixed question is sent.
+    async test(index, unit, key, server) {
+      if (active) throw Error('A model request is already running.')
+      const [target] = place([unit], server || settings?.server)
+      const limit = settings?.limit ?? 1024
+      if (![0, 1, 2].includes(index)) throw Error('Unknown unit.')
+      validate('Check', [target, target, target], limit, true)
+      if (target.provider === 'openrouter' && !key && !token) throw Error('Enter your OpenRouter key.')
+      const control = new AbortController()
+      active = control
+      try {
+        await checkLocalModels([target], control.signal)
+        return await rehearse({ target, index, token: key || token, limit, signal: control.signal })
+      } catch (error) {
+        if (control.signal.aborted) return null
+        throw error
+      } finally {
+        active = undefined
+      }
+    },
     history: (term) => log.search(term),
     stats: () => log.stats(),
     remove: (id) => log.remove(id),

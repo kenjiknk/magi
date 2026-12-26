@@ -169,6 +169,7 @@ it('searches every list, keeps effort and saves three independent models', async
   const config = Array.from({ length: 3 }, () => ({ provider: 'ollama', model: 'small' }))
   const settings = { config, limit: 1024, rule: 'majority', crt: true, motion: false, volume: 0 }
   const save = vi.fn(async (settings) => ({ settings, sounds: [], key: true }))
+  const test = vi.fn(async () => ({ vote: 'approve', rationale: 'I wait.', time: 2300 }))
   const lists: Record<string, unknown> = {
     openrouter: [
       { id: 'google/gemini-3-flash', efforts: ['low', 'high'] },
@@ -182,6 +183,7 @@ it('searches every list, keeps effort and saves three independent models', async
       listen: () => vi.fn(),
       models: async (provider: string) => lists[provider] ?? [],
       save,
+      test,
     },
   })
   await act(async () => root.render(<App />))
@@ -203,7 +205,11 @@ it('searches every list, keeps effort and saves three independent models', async
   await act(async () =>
     document.querySelector<HTMLElement>('[data-value="claude/claude-opus-4"]')!.click(),
   )
+  const trial = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Test')!
+  await act(async () => trial.click())
   const first = { provider: 'openrouter', model: 'google/gemini-3-flash', effort: 'high' }
+  expect(test).toHaveBeenCalledWith(0, first, undefined, undefined)
+  expect(document.querySelector('.trial')!.textContent).toContain('Answered in 2.3 s')
   await act(async () =>
     [...document.querySelectorAll('button')].find((b) => b.textContent === 'Save settings')!.click(),
   )

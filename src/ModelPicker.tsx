@@ -59,7 +59,7 @@ const where: Record<Provider, string> = {
 }
 const signedIn: Provider[] = ['claude', 'codex']
 
-/** The model of one unit: a list to search, and its effort. */
+/** The model of one unit: a list to search, its effort, and a trial vote. */
 export function ModelPicker({
   index,
   unit,
@@ -67,6 +67,7 @@ export function ModelPicker({
   catalog,
   choose,
   disabled,
+  given,
 }: {
   index: number
   unit: string
@@ -74,12 +75,23 @@ export function ModelPicker({
   catalog: Catalog
   choose: (target: Target) => void
   disabled?: boolean
+  // Typed in Settings and not saved yet.
+  given?: { key?: string; server?: string }
 }) {
   const { provider, model } = target
   const [open, setOpen] = useState(false)
   const [term, search] = useState('')
   const [active, point] = useState(0)
+  const [trial, report] = useState<{ of: string; text: string; busy?: boolean }>()
   const button = useRef<HTMLButtonElement>(null)
+  const testing = useRef(false)
+  // A trial that nobody waits for would keep the next vote from starting.
+  useEffect(
+    () => () => {
+      if (testing.current) window.magi.cancel()
+    },
+    [],
+  )
 
   const words = term.toLowerCase().split(/\s+/).filter(Boolean)
   const names = Object.keys(providers) as Provider[]
@@ -100,6 +112,8 @@ export function ModelPicker({
   // These always get a level. The others may be left to the model.
   const effort = target.effort ?? (signedIn.includes(provider) ? 'low' : '')
   const id = 'models-' + index
+  const same = JSON.stringify(target)
+  const result = trial?.of === same ? trial : undefined
 
   function close() {
     setOpen(false)
@@ -111,6 +125,22 @@ export function ModelPicker({
     const keep = target.effort && levels?.includes(target.effort)
     choose({ ...next, ...(keep && { effort: target.effort }) })
     close()
+  }
+  async function test() {
+    if (testing.current) return void window.magi.cancel()
+    testing.current = true
+    report({ of: same, text: 'Asking a short question…', busy: true })
+    let text
+    try {
+      const answer = await window.magi.test(index, target, given?.key, given?.server)
+      text = answer
+        ? `Works. Answered in ${(answer.time / 1000).toFixed(1)} s: “${answer.rationale}”`
+        : 'Test stopped.'
+    } catch (error) {
+      text = message(error)
+    }
+    testing.current = false
+    report({ of: same, text })
   }
 
   return (
@@ -159,6 +189,9 @@ export function ModelPicker({
             </select>
           </label>
         )}
+        <button disabled={disabled || !model} onClick={test}>
+          {result?.busy ? 'Stop' : 'Test'}
+        </button>
       </div>
       {open && (
         <div
@@ -220,6 +253,11 @@ export function ModelPicker({
         <p className="hint">
           {hints[provider]}
           {efforts.length > 1 && ' More effort takes longer.'}
+        </p>
+      )}
+      {result && (
+        <p role="status" className="trial">
+          {result.text}
         </p>
       )}
     </div>

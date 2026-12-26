@@ -10,6 +10,7 @@ const methods = [
   'clarify',
   'cancel',
   'models',
+  'test',
   'fullscreen',
   'importSound',
   'sound',

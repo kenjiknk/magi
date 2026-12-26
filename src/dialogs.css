@@ -284,6 +284,10 @@ dialog:has(.dialog-stage nav) {
 .choices [aria-selected='true'] small {
   color: inherit;
 }
+.dialog-stage .trial {
+  margin: 0.45rem 0 0;
+  color: var(--aqua);
+}
 .unit-model {
   margin-bottom: 1rem;
 }

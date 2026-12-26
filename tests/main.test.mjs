@@ -166,7 +166,7 @@ it('rejects oversized context before contacting a provider', async () => {
   expect(fetchMock).not.toHaveBeenCalled()
 })
 
-it('keeps effort and server', () => {
+it('keeps effort and server, and tests one model without saving it', async () => {
   const units = config.map((unit) => ({ ...unit, effort: 'on' }))
   const values = { limit: 1024, crt: true, motion: false, volume: 0 }
   const saved = invoke('save', { ...values, config: units, server: 'http://localhost:9000' })
@@ -175,5 +175,16 @@ it('keeps effort and server', () => {
   expect(() =>
     invoke('save', { ...values, config: units.map((unit) => ({ ...unit, effort: '--x' })) }),
   ).toThrow()
+  const content = JSON.stringify({
+    rationale: 'I wait.',
+    risk: 'Time.',
+    condition: 'None.',
+    verdict: 'character_takes_option',
+  })
+  const request = vi.fn(async () => Response.json({ choices: [{ message: { content } }] }))
+  vi.stubGlobal('fetch', request)
+  const answer = await invoke('test', 1, { provider: 'custom', model: 'gemma' })
+  expect(answer).toMatchObject({ vote: 'approve', rationale: 'I wait.' })
+  expect(request.mock.calls[0][0]).toBe('http://localhost:9000/v1/chat/completions')
   expect(invoke('load').settings.config).toEqual(units)
 })

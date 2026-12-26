@@ -357,6 +357,20 @@ export async function consult({
   return { ...report, exchange: { to, objection, reply: reply.trim() } }
 }
 
+// One short vote, to see whether a model answers in the right form and how long it takes.
+export async function rehearse({ target, index, token, limit, signal, ask = consult }) {
+  const start = Date.now()
+  const { vote, rationale } = await ask({
+    target,
+    index,
+    token,
+    limit,
+    signal,
+    proposal: 'The last train leaves now and your friend is late. Do you wait for them?',
+  })
+  return { vote, rationale, time: Date.now() - start }
+}
+
 // A conditional yes is on the same side as a plain one.
 export const side = (vote) => (vote === 'conditional' ? 'approve' : vote)
 

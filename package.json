@@ -2,7 +2,7 @@
   "name": "magi-console",
   "productName": "MAGI",
   "description": "Three independent perspectives on one proposal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Kenji",
   "license": "GPL-3.0-or-later",
   "private": true,

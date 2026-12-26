@@ -1,0 +1,56 @@
+/* Fits EVA UI (src/components/evangelion) to MAGI: bundled faces, and the panel's own colours. */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 500;
+  src: url('./fonts/BarlowCondensed-Medium.ttf');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 700;
+  src: url('./fonts/BarlowCondensed-Bold.ttf');
+}
+@font-face {
+  font-family: 'Share Tech Mono';
+  src: url('./fonts/ShareTechMono-Regular.ttf');
+}
+@font-face {
+  font-family: 'League Gothic';
+  src: url('./fonts/LeagueGothic.ttf');
+}
+:root {
+  --eva-mincho: var(--mincho);
+  --eva-telop: 'Barlow Condensed', 'Liberation Sans Narrow', sans-serif;
+  --eva-display: 'League Gothic', 'Barlow Condensed', sans-serif;
+  --eva-serif: var(--serif);
+  --eva-mono: 'Share Tech Mono', var(--mono);
+  --eva-wide: 'Liberation Sans', sans-serif;
+  --eva-type: var(--mono);
+  --eva-geist: 'Liberation Sans', sans-serif;
+  --eva-geist-mono: var(--mono);
+}
+.eva-root {
+  display: contents;
+}
+/* EVA UI recolours the whole page around it; the prompt and the footer keep MAGI's colours. */
+:root body:has(.eva-root) {
+  background: none;
+  color: inherit;
+}
+.eu-shell {
+  /* The accent and the green are those of the panel. */
+  --eu-bg: var(--ink);
+  --eu-accent: var(--orange);
+  --eu-mint: #6cf59a;
+  --telop: var(--eva-telop);
+  --readout: var(--eva-mono);
+  --numerals: var(--eva-display);
+  --rule: var(--eu-border);
+  --rule-soft: var(--eu-border-soft);
+  --text: var(--eu-ink);
+  --quiet: #b9a898;
+}
+.eu-shell [lang='ja'] {
+  font-family: var(--mincho);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}

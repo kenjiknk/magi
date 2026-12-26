@@ -150,3 +150,41 @@ dialog:has(.dialog-stage) {
   padding-inline-start: 1.2rem;
   border-inline-start: 2px solid var(--alert);
 }
+/* Windows with tabs keep their size, so that nothing jumps when the tab changes. */
+dialog:has(.dialog-stage nav) {
+  height: min(50rem, 90vh);
+}
+.dialog-stage h2 {
+  outline: none;
+}
+.dialog-stage .row.actions {
+  position: sticky;
+  bottom: -1.2rem;
+  z-index: 1;
+  margin-bottom: -1.2rem;
+  padding-block: 0.7rem;
+  background: var(--ink);
+}
+.detected {
+  margin: 0.4rem 0 0.9rem;
+}
+.detected > div {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.detected dt {
+  font-family: var(--telop);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.detected dd {
+  margin: 0;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+.detected dd[data-found='true'] {
+  color: var(--eu-mint);
+}

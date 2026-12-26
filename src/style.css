@@ -477,6 +477,10 @@ input {
 select {
   max-width: 11rem;
 }
+select.model {
+  flex: 1;
+  max-width: none;
+}
 .model-catalog {
   margin-top: 0.5rem;
 }

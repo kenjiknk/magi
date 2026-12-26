@@ -1,5 +1,15 @@
-import { useState } from 'react'
-import { defaults, units, roles, sounds, message, type Profile, type Provider, type Rule } from './types'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  defaults,
+  providers,
+  units,
+  roles,
+  sounds,
+  message,
+  type Profile,
+  type Provider,
+  type Rule,
+} from './types'
 import { ruleNames } from './verdict'
 
 import { play } from './sound'
@@ -58,6 +68,9 @@ function ModelCatalog({
   )
 }
 
+// Asked as soon as the window opens. The hosted catalogue waits for a key.
+const installed: Provider[] = ['ollama', 'local', 'claude', 'codex']
+
 export function Configuration({
   profile,
   change,
@@ -72,7 +85,22 @@ export function Configuration({
   const [forget, setForget] = useState(false)
   const [info, note] = useState('')
   const [catalog, list] = useState<Record<string, string[]>>({})
+  const [faults, blame] = useState<Record<string, string>>({})
+  // Units whose model is written by hand.
+  const [typed, type] = useState<number[]>([])
   const [busy, wait] = useState(false)
+  const unsaved =
+    !!key || forget || JSON.stringify(draft) !== JSON.stringify(profile.settings ?? defaults)
+  const detect = useCallback(() => {
+    list(({ openrouter }) => (openrouter ? { openrouter } : ({} as Record<string, string[]>)))
+    blame({})
+    for (const provider of installed)
+      window.magi.models(provider).then(
+        (found) => list((old) => ({ ...old, [provider]: found })),
+        (error) => blame((old) => ({ ...old, [provider]: message(error) })),
+      )
+  }, [])
+  useEffect(detect, [detect])
   const [tab, select] = useState('Units')
   async function action(fn: () => Promise<void>) {
     note('')
@@ -106,6 +134,110 @@ export function Configuration({
       <fieldset disabled={busy}>
         {tab === 'Units' ? (
           <>
+            {draft.config.map(({ provider, model }, i) => (
+              <section key={i}>
+                <h3>
+                  {units[i]} <small>{roles[i]}</small>
+                </h3>
+                <div className="row">
+                  <select
+                    aria-label={units[i] + ' provider'}
+                    value={provider}
+                    onChange={(e) => {
+                      const next = e.target.value as Provider
+                      type(typed.filter((unit) => unit !== i))
+                      update(i, next, next === 'openrouter' ? '' : (catalog[next]?.[0] ?? ''))
+                    }}
+                  >
+                    {Object.entries(providers).map(([id, { name }]) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  {provider !== 'openrouter' &&
+                  !typed.includes(i) &&
+                  (model ? catalog[provider]?.includes(model) : catalog[provider]?.length) ? (
+                    <select
+                      className="model"
+                      aria-label={units[i] + ' model'}
+                      value={model}
+                      onChange={(e) => {
+                        if (e.target.value === 'other') type([...typed, i])
+                        else update(i, provider, e.target.value)
+                      }}
+                    >
+                      <option value="" disabled>
+                        Choose a model…
+                      </option>
+                      {catalog[provider].map((id) => (
+                        <option key={id}>{id}</option>
+                      ))}
+                      <option value="other">Type another name…</option>
+                    </select>
+                  ) : (
+                    <input
+                      aria-label={units[i] + ' model'}
+                      placeholder="Model ID"
+                      value={model}
+                      onChange={(e) => update(i, provider, e.target.value)}
+                    />
+                  )}
+                  {provider === 'openrouter' && (
+                    <button
+                      onClick={() =>
+                        action(async () => {
+                          const options = await window.magi.models(provider, key)
+                          list((old) => ({ ...old, [provider]: options }))
+                          note(options.length + ' compatible models available.')
+                        })
+                      }
+                    >
+                      List models
+                    </button>
+                  )}
+                  {i === 0 && (
+                    <button
+                      disabled={!model.trim()}
+                      onClick={() => set({ ...draft, config: units.map(() => ({ provider, model })) })}
+                    >
+                      Use for all units
+                    </button>
+                  )}
+                </div>
+                {provider === 'openrouter' && !!catalog[provider]?.length && (
+                  <ModelCatalog
+                    key={provider}
+                    unit={units[i]}
+                    models={catalog[provider]}
+                    model={model}
+                    provider={provider}
+                    choose={(selected) => update(i, provider, selected)}
+                  />
+                )}
+              </section>
+            ))}
+            <section>
+              <h3>
+                Found on this computer <span lang="ja">検出</span>
+              </h3>
+              <dl className="detected">
+                {installed.map((provider) => (
+                  <div key={provider}>
+                    <dt>
+                      {providers[provider].name}
+                      {providers[provider].hosted && <small>hosted</small>}
+                    </dt>
+                    <dd data-found={!!catalog[provider]?.length}>
+                      {catalog[provider]
+                        ? catalog[provider].join(', ') || 'No models downloaded.'
+                        : (faults[provider] ?? 'Searching…')}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <button onClick={detect}>Search again</button>
+            </section>
             <section>
               <h3>
                 Decision rule <span lang="ja">決議方式</span>
@@ -126,64 +258,10 @@ export function Configuration({
                 then ends in deadlock.
               </p>
             </section>
-            {draft.config.map(({ provider, model }, i) => (
-              <section key={i}>
-                <h3>
-                  {units[i]} <small>{roles[i]}</small>
-                </h3>
-                <div className="row">
-                  <select
-                    aria-label={units[i] + ' provider'}
-                    value={provider}
-                    onChange={(e) =>
-                      update(
-                        i,
-                        e.target.value as Provider,
-                        e.target.value === 'codex' ? 'gpt-5.6-luna' : '',
-                      )
-                    }
-                  >
-                    <option value="ollama">Ollama</option>
-                    <option value="openrouter">OpenRouter</option>
-                    <option value="codex">Codex CLI</option>
-                  </select>
-                  <input
-                    aria-label={units[i] + ' model'}
-                    placeholder="Model ID"
-                    value={model}
-                    onChange={(e) => update(i, provider, e.target.value)}
-                  />
-                  <button
-                    onClick={() =>
-                      action(async () => {
-                        const options = await window.magi.models(provider, key)
-                        list({ ...catalog, [provider]: options })
-                        note(
-                          options.length
-                            ? options.length + ' compatible models available.'
-                            : 'No compatible models found.',
-                        )
-                      })
-                    }
-                  >
-                    List models
-                  </button>
-                </div>
-                {catalog[provider] && (
-                  <ModelCatalog
-                    key={provider}
-                    unit={units[i]}
-                    models={catalog[provider]}
-                    model={model}
-                    provider={provider}
-                    choose={(selected) => update(i, provider, selected)}
-                  />
-                )}
-              </section>
-            ))}
             <p>
-              Use Ollama for local models, OpenRouter for hosted models with an API key, or Codex CLI
-              with your existing Codex login. Hosted votes may use credits or account limits.
+              Ollama and local servers keep everything on this computer. Claude CLI and Codex CLI use the
+              accounts they are signed in to, and OpenRouter needs a key. Hosted votes may use credits or
+              count against account limits.
             </p>
             <div className="row">
               <label>
@@ -200,7 +278,7 @@ export function Configuration({
                 />
               </label>
               <label>
-                Ollama / OpenRouter token limit
+                Token limit <small>not used by the CLIs</small>
                 <input
                   type="number"
                   min={256}
@@ -278,7 +356,9 @@ export function Configuration({
         )}
       </fieldset>
       <div className="row actions">
-        <span role="status">{busy ? 'Connecting…' : info}</span>
+        <span role="status">
+          {busy ? 'Connecting…' : info || (unsaved ? 'Changes not saved yet.' : '')}
+        </span>
         <button
           className="primary"
           disabled={busy}

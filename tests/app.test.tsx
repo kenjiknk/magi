@@ -24,6 +24,7 @@ it('shows the console and opens the log, unit and settings from the keyboard', a
       load: async () => ({ key: false, sounds: [] }),
       listen: () => vi.fn(),
       history: async () => [],
+      models: async () => [],
     },
   })
   await act(async () => root.render(<App />))

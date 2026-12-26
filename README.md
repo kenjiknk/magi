@@ -286,8 +286,9 @@ votes may consume credit or count against account limits.
 - Units on this computer transmit nothing outside it.
 - Hosted units require authorisation at **every** vote. They receive the proposal, its attachments and,
   during review, the reports of the other units.
-- Claude CLI, Codex CLI and OpenCode run in an empty folder, without tools or extensions. No session is
-  kept. OpenCode saves each one, so MAGI deletes it after the answer.
+- Claude CLI, Codex CLI and OpenCode run in an empty folder. Claude CLI and OpenCode get no tools. Codex
+  CLI keeps a few of its own that cannot be removed, without access to the shell, the network or the
+  services connected to the account, and it still reads the operator's `AGENTS.md`. No session is kept. OpenCode saves each one, so MAGI deletes it after the answer.
 - The API key is stored only if the system keyring can encrypt it. Otherwise it lasts for the session.
 - The log is a local SQLite file in `~/.config/MAGI`. Only the operator's account can read it, but it
   is **not encrypted**.

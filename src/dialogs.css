@@ -173,6 +173,30 @@ dialog:has(.dialog-stage nav) {
 .dialog-stage .report-head .eu-sync-plate {
   font-size: 1.1rem;
 }
+.entry-votes {
+  float: right;
+  display: flex;
+  gap: 3px;
+}
+.entry-votes i {
+  width: 1.5em;
+  background: #7d8288;
+  color: #040503;
+  font-style: normal;
+  text-align: center;
+}
+.entry-votes [data-vote='approve'] {
+  background: #6cf59a;
+}
+.entry-votes [data-vote='conditional'] {
+  background: #eccf50;
+}
+.entry-votes [data-vote='reject'] {
+  background: #ff6751;
+}
+.entry-votes [data-vote='pending'] {
+  background: #e4e2d6;
+}
 .detected {
   margin: 0.4rem 0 0.9rem;
 }

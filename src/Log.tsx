@@ -33,6 +33,7 @@ function Decisions({
         onChange={(e) => search(e.target.value)}
       />
       {!items.length && <p>No decisions found.</p>}
+      {items.length === 100 && <p>Showing the latest 100. Search to find older ones.</p>}
       {items.map((entry) => (
         <section className="row" key={entry.id}>
           <button className="entry" onClick={() => read(entry)}>
@@ -40,6 +41,13 @@ function Decisions({
               {entry.outcome}
             </span>
             <time>{new Date(entry.time).toLocaleString('en-GB')}</time>
+            <span className="entry-votes">
+              {entry.rounds.at(-1)!.map(({ vote }, index) => (
+                <i key={index} data-vote={vote} title={units[index] + ': ' + vote}>
+                  {units[index][0]}
+                </i>
+              ))}
+            </span>
             <p>{entry.proposal}</p>
           </button>
           <button
@@ -132,7 +140,7 @@ function Patterns() {
         ))}
         <p>
           Units that nearly always agree add little to the vote. Give them different models, or bring
-          them harder dilemmas.
+          them harder proposals.
         </p>
       </section>
     </>

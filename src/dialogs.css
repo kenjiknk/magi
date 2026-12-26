@@ -19,6 +19,8 @@ dialog {
   padding-block: 0.55rem;
   border-block: 5px double var(--aqua);
   background: var(--ink);
+  /* Covers the text that scrolls through the padding above. */
+  box-shadow: 0 -0.8rem 0 var(--ink);
 }
 dialog:has(.dialog-stage) {
   padding-top: 0.8rem;

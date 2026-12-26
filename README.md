@@ -83,6 +83,23 @@ The MAGI are of most use when a question can be answered with yes or no and some
 
 Questions of fact are not authorised. The capital of Australia is not subject to a vote.
 
+### Service record
+
+| Incident | Conduct of the MAGI |
+|---|---|
+| **Operation Yashima**<br>Episode 6 | Two votes in favour and one conditional, at 8.7 percent. It was the best plan available. |
+| **Eleventh Angel, Iruel**<br>Episode 13 | The Angel took MELCHIOR·1, then BALTHASAR·2, and called a vote to destroy headquarters. CASPER·3 held out until Dr. Ritsuko Akagi finished her work, with one second left. |
+
+<details>
+<summary><b>Sealed entry.</b> Spoiler for <i>The End of Evangelion</i></summary>
+<br>
+
+Dr. Ritsuko Akagi ordered the MAGI to destroy headquarters, with herself and Commander Ikari inside.
+CASPER·3 refused. The part of her mother that was a woman had chosen the man over the daughter.
+The CASPER·3 of this system is written from that vote.
+
+</details>
+
 ### Sample decisions
 
 Obtained from this system on 26 December 2026 and quoted from the final round.

@@ -1,0 +1,12 @@
+Built-in cues, mixed by scripts/mix-sounds.cjs from field recordings published on
+Freesound under Creative Commons 0 (public domain dedication).
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Vintage equipment beeps, on tape      Sanderboah     https://freesound.org/people/Sanderboah/sounds/812488/
+Micropolis 3243S SCSI drive, 1990s    micropolis     https://freesound.org/people/micropolis/sounds/637063/
+Teletype machine                      craigsmith     https://freesound.org/people/craigsmith/sounds/483336/
+Siemens contactor and overload relay  tt_runscript   https://freesound.org/people/tt_runscript/sounds/807384/
+Submarine horn alarm                  craigsmith     https://freesound.org/people/craigsmith/sounds/438717/
+Submarine sonar ping                  Breviceps      https://freesound.org/people/Breviceps/sounds/493162/
+Mains switch-off (synthesized)        Qvantor        https://freesound.org/people/Qvantor/sounds/886834/
+Factory buzzer (synthesized)          Qvantor        https://freesound.org/people/Qvantor/sounds/882932/

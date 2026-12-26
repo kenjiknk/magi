@@ -1,0 +1,8 @@
+EVA-UI
+https://www.ff.bio/ui/evangelion
+
+Components copied from the project's shadcn registry (https://www.ff.bio/r/eva-all.json)
+on 2026-12-26 and distributed there under the MIT License.
+
+fonts.ts was replaced: MAGI bundles its typefaces instead of loading them with next/font.
+The other files are unmodified.

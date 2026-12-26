@@ -10,6 +10,37 @@ const exec = promisify(execFile)
 const modelId = /^[a-z0-9][a-z0-9.-]{0,79}$/i
 export const isCodexModel = (model) => typeof model === 'string' && modelId.test(model)
 
+// Everything that could act outside a vote. `apps` alone reaches every service connected to the
+// account, such as Jira, and an attached text could ask for them.
+const tools = [
+  'apps',
+  'shell_tool',
+  'unified_exec',
+  'view_image',
+  'plugins',
+  'remote_plugin',
+  'multi_agent',
+  'multi_agent_v2',
+  'request_permissions_tool',
+  'image_generation',
+  'browser_use',
+  'browser_use_external',
+  'computer_use',
+  'in_app_browser',
+  'in_app_local_automation',
+  'goals',
+  'hooks',
+  'memories',
+  'tool_suggest',
+  'sleep_tool',
+]
+// Codex refuses to start with a name it does not know, and the names differ between versions.
+export function lockdown(features) {
+  const known = new Set(features.split('\n').map((line) => line.trim().split(/\s+/)[0]))
+  if (!known.has('shell_tool')) throw Error('Unexpected feature list')
+  return tools.filter((name) => known.has(name)).flatMap((name) => ['--disable', name])
+}
+
 export async function codexModels() {
   try {
     const { stdout } = await exec('codex', ['debug', 'models', '--bundled'], {
@@ -38,6 +69,7 @@ export async function runCodex({ model, effort = 'low', system, input, schema, s
     const outputSchema = join(sandboxDir, 'report.schema.json')
     const reportFile = join(sandboxDir, 'report.json')
     await writeFile(outputSchema, JSON.stringify(schema), { mode: 0o600 })
+    const features = await exec('codex', ['features', 'list'], { signal, timeout: 10000 })
     const args = [
       'exec',
       '--ignore-user-config',
@@ -46,18 +78,13 @@ export async function runCodex({ model, effort = 'low', system, input, schema, s
       'read-only',
       '--skip-git-repo-check',
       '--no-subagents',
-      '--disable',
-      'shell_tool',
-      '--disable',
-      'plugins',
-      '--disable',
-      'multi_agent_v2',
-      '--disable',
-      'request_permissions_tool',
+      ...lockdown(features.stdout),
       '-c',
       'approval_policy="never"',
       '-c',
       'mcp_servers={}',
+      '-c',
+      'skills.include_instructions=false',
       '-c',
       'web_search="disabled"',
       '-c',

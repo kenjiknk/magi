@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { PassThrough } from 'node:stream'
 import { expect, it, vi } from 'vitest'
 import { claudeModels, isClaudeModel, runClaude } from '../desktop/claude.mjs'
+import { lockdown } from '../desktop/codex.mjs'
 import { customModels, localModels, localServer, serverAddress } from '../desktop/local.mjs'
 import { consult, onDevice, validate } from '../desktop/council.mjs'
 import { opencodeModels, runOpencode } from '../desktop/opencode.mjs'
@@ -176,4 +177,19 @@ it('sends the chosen effort in the form each provider expects', async () => {
   await runClaude({ ...spec(), effort: 'max', launch })
   const args = launch.mock.calls[0][1]
   expect(args[args.indexOf('--effort') + 1]).toBe('max')
+})
+
+it('switches off every Codex tool that the installed version has', () => {
+  const list =
+    'apps   stable  true\nshell_tool  stable  true\nview_image  stable  true\nfast_mode  stable  true'
+  expect(lockdown(list)).toEqual([
+    '--disable',
+    'apps',
+    '--disable',
+    'shell_tool',
+    '--disable',
+    'view_image',
+  ])
+  // Without a list nothing is known to be off, so there is no vote.
+  expect(() => lockdown('')).toThrow()
 })

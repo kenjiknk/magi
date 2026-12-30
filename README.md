@@ -108,6 +108,17 @@ To start from source, see the [technical reference](docs/technical.md#start-from
 | ![Vote counts by unit and how often each pair agrees](docs/patterns.png) | ![A full-screen orange EMERGENCY banner between rows of red kanji plates](docs/emergency.png) |
 | **Patterns.** How each unit tends to vote | **Alarm.** Raised by a deadlock or a failure |
 
+### Recordings
+
+**The Iruel incident.** Enter `iruel` at the prompt to replay episode 13. When the terminal of
+Dr. Akagi opens, your keys write her program. Turn the sound on.
+
+https://github.com/user-attachments/assets/913bc6f3-3233-4347-a100-5dccd7ec7e33
+
+**A deliberation.** An Angel is above the city: does Shinji pilot, or does Rei go out again, wounded?
+
+https://github.com/user-attachments/assets/1316e599-759e-4ce1-84a1-d1edc524271d
+
 ## 5. Security
 
 - Units on this computer transmit nothing outside it. Hosted units require authorisation at **every** vote.

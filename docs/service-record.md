@@ -9,8 +9,9 @@
 | **Operation Yashima**<br>Episode 6 | Two votes in favour and one conditional, at 8.7 percent. It was the best plan available. |
 | **Eleventh Angel, Iruel**<br>Episode 13 | The Angel took MELCHIOR·1, then BALTHASAR·2, and called a vote to destroy headquarters. CASPER·3 held out until Dr. Ritsuko Akagi finished her work, with one second left. |
 
-Enter `iruel` at the prompt to replay the second incident. It is only a picture: no model is asked and
-nothing is written to the log. `Esc` stops it.
+Enter `iruel` at the prompt to replay the second incident. Type when the terminal of Dr. Akagi opens,
+and your keys write her program. It is only a picture: no model is asked and nothing is written to the
+log. `Esc` stops it.
 
 <details>
 <summary><b>Sealed entry.</b> Spoiler for <i>The End of Evangelion</i></summary>

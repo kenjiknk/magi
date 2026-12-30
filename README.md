@@ -4,11 +4,13 @@
 
 # MAGI
 
+A Linux app where three AI models argue over your question and vote on it, like the MAGI in Evangelion.
+
 **Multiple-personality decision system · Technical reference and operating procedure**
 
 `DOCUMENT NERV-TD1-MAGI-01` · `CLASS: OPERATOR` · `STATUS: IN SERVICE`
 
-[Install](#3-commissioning) · [Operator manual](docs/manual.md) · [Technical reference](docs/technical.md) · [Service record](docs/service-record.md)
+[**Download**](https://github.com/kenjiknk/magi/releases/latest) · [Install](#3-commissioning-install) · [Operator manual](docs/manual.md) · [Technical reference](docs/technical.md) · [Service record](docs/service-record.md)
 
 ![The Live Console during a review: Melchior has approved, Balthasar is answering and Casper is queued](docs/live.png)
 
@@ -86,7 +88,7 @@ The MAGI are of most use when a question can be answered with yes or no and some
 
 Questions of fact are not authorised. The capital of Australia is not subject to a vote.
 
-## 3. Commissioning
+## 3. Commissioning (install)
 
 On a 64-bit Linux desktop, download the AppImage from the
 [latest release](https://github.com/kenjiknk/magi/releases/latest) and run:
@@ -110,9 +112,8 @@ To start from source, see the [technical reference](docs/technical.md#start-from
 
 ## 4. Screens
 
-|  |  |
-|---|---|
 | ![The verdict window with the winning case and the dissent](docs/verdict.png) | ![Settings: the list of models of MELCHIOR-1 is open, with its search field, effort and test](docs/settings.png) |
+|---|---|
 | **Verdict.** Who decided, who dissented and why | **Settings.** A model and an effort for each unit |
 | ![Vote counts by unit and how often each pair agrees](docs/patterns.png) | ![A full-screen orange EMERGENCY banner between rows of red kanji plates](docs/emergency.png) |
 | **Patterns.** How each unit tends to vote | **Alarm.** Raised by a deadlock or a failure |

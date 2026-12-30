@@ -3,6 +3,7 @@ import App from './App'
 import './style.css'
 import './boot.css'
 import './eva.css'
+import './incident.css'
 import './live.css'
 import './dialogs.css'
 createRoot(document.getElementById('root')!).render(<App />)

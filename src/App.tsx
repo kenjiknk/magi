@@ -10,6 +10,8 @@ import { Log } from './Log'
 import { Manual } from './Manual'
 import { ModelPicker, useModels } from './ModelPicker'
 import { EvaStatusPlate } from './components/evangelion/sync/status-plate'
+import { Incident } from './Incident'
+import { isIntrusion } from './intrusion'
 import { ruleOf, summary, voteKanji } from './verdict'
 import { advance, deliberate, play, type SoundEvent } from './sound'
 import { playTypingSample, typingSample } from './typing-sound'
@@ -167,6 +169,11 @@ export default function App() {
   const [live, setLive] = useState(false)
   const [alarm, raise] = useState<'deadlock' | 'error'>()
   const silence = useCallback(() => raise(undefined), [])
+  const [intruded, intrude] = useState(false)
+  const repel = useCallback(() => {
+    intrude(false)
+    edit('')
+  }, [])
   const [audioError, mute] = useState(false)
   const [boot, setBoot] = useState<'wait' | 'on' | 'off'>('wait')
   const skipBoot = useCallback(() => advance(READY), [])
@@ -304,8 +311,8 @@ export default function App() {
   }, [overlay])
   // The terminal is ready to type into as soon as the start-up ends.
   useEffect(() => {
-    if (boot === 'off' && !running) input.current?.focus()
-  }, [boot, running])
+    if (boot === 'off' && !running && !intruded) input.current?.focus()
+  }, [boot, running, intruded])
   function reset() {
     select(undefined)
     warn('')
@@ -355,6 +362,11 @@ export default function App() {
   }
   async function submit(consent = false) {
     if (busy.current || !proposal.trim()) return
+    if (isIntrusion(proposal)) {
+      reset()
+      intrude(true)
+      return
+    }
     if (!profile.settings) {
       show('settings')
       return
@@ -395,6 +407,13 @@ export default function App() {
   }
   useEffect(() => {
     const keydown = (e: KeyboardEvent) => {
+      if (intruded) {
+        if (e.key === 'Escape') repel()
+        else if (e.key === 'F11') window.magi.fullscreen()
+        else return
+        e.preventDefault()
+        return
+      }
       if (e.key === 'Escape') {
         e.preventDefault()
         if (overlay !== undefined) close()
@@ -453,6 +472,14 @@ export default function App() {
       }
     >
       {boot === 'wait' && <div className="boot-wait" />}
+      {intruded && (
+        <Incident
+          still={!settings.motion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
+          volume={settings.volume}
+          sound={(name) => void sound(name)}
+          end={repel}
+        />
+      )}
       {boot === 'on' && <Boot profile={profile} skip={skipBoot} end={endBoot} />}
       <div className="workstation">
         {live ? (
@@ -473,7 +500,7 @@ export default function App() {
               rows={2}
               aria-label="Dilemma"
               maxLength={8000}
-              disabled={running || checking}
+              disabled={running || checking || intruded}
               value={proposal}
               onKeyDown={(event) => {
                 const arrow = { ArrowUp: 1, ArrowDown: -1 }[event.key] as 1 | -1 | undefined

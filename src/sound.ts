@@ -63,6 +63,21 @@ export async function play(event: SoundEvent, volume: number, custom: boolean) {
   next.source.start(start)
 }
 
+/** A short square tone, for the counters of the Iruel incident. */
+export function tone(frequency: number, seconds: number, volume: number) {
+  if (!audio || !volume) return
+  const now = audio.currentTime
+  const source = audio.createOscillator()
+  const gain = audio.createGain()
+  source.type = 'square'
+  source.frequency.value = frequency
+  gain.gain.setValueAtTime((volume / 100) * 0.16, now)
+  gain.gain.setTargetAtTime(0, now + seconds, 0.01)
+  source.connect(gain).connect(audio.destination)
+  source.start(now)
+  source.stop(now + seconds + 0.1)
+}
+
 /** Moves the cue that is playing forward, with a short crossfade. */
 export function advance(seconds: number) {
   if (!audio || !current?.source.buffer) return

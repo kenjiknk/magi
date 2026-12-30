@@ -1,3 +1,4 @@
+import { pieces } from './cells'
 import { units, type Phase, type Report, type Rule, type Update } from './types'
 
 const resolutions: Record<Phase, [string, string]> = {
@@ -19,7 +20,40 @@ const nodes = [
 
 type CoreState = Update['status'] | 'idle' | 'queued'
 
-function Core({ index, status, open }: { index: number; status: CoreState; open: () => void }) {
+/** The part of a unit that the Angel holds. The last pieces are struck, and the next ones are marked. */
+function Taken({ index, share }: { index: number; share: number }) {
+  const { frame } = nodes[index]
+  const list = pieces[index]
+  const count = Math.round(list.length * share)
+  if (count >= list.length) return <path className="core-taken" d={frame} />
+  const draw = (from: number, to: number, part: 'fill' | 'edge') =>
+    list
+      .slice(Math.max(0, from), to)
+      .map((piece) => piece[part])
+      .join('')
+  return (
+    <g className="core-taken" clipPath={`url(#core-clip-${index})`}>
+      <clipPath id={'core-clip-' + index}>
+        <path d={frame} />
+      </clipPath>
+      <path d={draw(0, count - 4, 'fill')} />
+      <path className="core-struck" d={draw(count - 4, count, 'fill')} />
+      <path className="core-marked" d={draw(count, count + 9, 'edge')} />
+    </g>
+  )
+}
+
+function Core({
+  index,
+  status,
+  open,
+  taken = 0,
+}: {
+  index: number
+  status: CoreState
+  open: () => void
+  taken?: number
+}) {
   const { frame, x, y } = nodes[index]
   const [name, number] = units[index].split('-')
   const showVote = ['approve', 'conditional', 'reject', 'pending', 'offline'].includes(status)
@@ -41,6 +75,7 @@ function Core({ index, status, open }: { index: number; status: CoreState; open:
     >
       <path className="core-outline" d={frame} />
       <path className="core-face" d={frame} />
+      {taken > 0 && <Taken index={index} share={taken} />}
       <text className="core-name" x={x} y={y} textAnchor="middle">
         {name}·{number}
       </text>
@@ -68,6 +103,7 @@ export default function Panel({
   rule,
   exchange,
   openExchange,
+  taken,
 }: {
   phase: Phase
   updates: Update[]
@@ -78,6 +114,8 @@ export default function Panel({
   rule: Rule
   exchange?: Report
   openExchange?: (from: string) => void
+  /** The share of each unit that is lost, in the replay of the Iruel incident. */
+  taken?: [number, number, number]
 }) {
   const [kanji, resolution] = resolutions[phase]
   const active = phase === 'voting' || phase === 'review'
@@ -197,7 +235,13 @@ export default function Panel({
       )}
 
       {[1, 2, 0].map((index) => (
-        <Core key={index} index={index} status={coreState(index)} open={() => open(index)} />
+        <Core
+          key={index}
+          index={index}
+          status={taken ? 'idle' : coreState(index)}
+          open={() => open(index)}
+          taken={taken?.[index]}
+        />
       ))}
     </svg>
   )

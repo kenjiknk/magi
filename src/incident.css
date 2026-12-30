@@ -1,0 +1,361 @@
+/*
+ * The Iruel incident. Flat colours and hard cuts: nothing here eases or fades. The shots take their
+ * place on the timeline in intrusion.ts.
+ */
+.incident {
+  --lost: #b5120d;
+  --code: #58f08c;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #020202;
+  color: var(--orange);
+  cursor: none;
+}
+.incident-shot {
+  position: absolute;
+  inset: 0 0 9vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.incident :is(p, li) {
+  color: inherit;
+}
+.incident h2 {
+  margin: 0;
+  font: 400 7vh/1 'League Gothic', var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.incident [lang='ja'] {
+  font-family: var(--mincho);
+  font-weight: 900;
+}
+
+/* The announcement under every shot. */
+.incident > footer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 9vh;
+  display: flex;
+  align-items: center;
+  gap: 2vh;
+  padding: 0 3vh;
+  border-top: 2px solid var(--orange);
+  background: #0d0803;
+  font: 4.4vh/1 'VT323', var(--mono);
+}
+.incident > footer [lang='ja'] {
+  padding: 0.6vh 1.2vh;
+  background: var(--lost);
+  color: #0d0803;
+  font-size: 3.4vh;
+}
+.incident > footer p {
+  flex: 1;
+  margin: 0;
+}
+.incident > footer button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.8vh;
+}
+
+/* Sub-computer: coloured partitions, overrun from the left. */
+.incident-partition {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1.1fr 1.3fr 1fr 0.8fr 1.2fr 1fr;
+  background: #000;
+}
+.incident-partition > div {
+  position: relative;
+  margin-right: 0.8vh;
+  background: linear-gradient(90deg, var(--from), var(--to));
+}
+.incident-partition > div:nth-child(1) {
+  --from: #6b1fb5;
+  --to: #2c1a8f;
+}
+.incident-partition > div:nth-child(2) {
+  --from: #1b1f9e;
+  --to: #0c0c52;
+}
+.incident-partition > div:nth-child(3) {
+  --from: #1746c8;
+  --to: #0d2a86;
+}
+.incident-partition > div:nth-child(4) {
+  --from: #0f6f74;
+  --to: #0a4044;
+}
+.incident-partition > div:nth-child(5) {
+  --from: #6d7a1c;
+  --to: #46500f;
+}
+.incident-partition > div:nth-child(6) {
+  --from: #b8721a;
+  --to: #7a4610;
+}
+.incident-partition > div span {
+  position: absolute;
+  z-index: 1;
+  top: 7vh;
+  left: 50%;
+  translate: -50%;
+  padding: 0.6vh 1.4vh;
+  border: 0.35vh solid var(--orange);
+  background: #0008;
+  font: 700 2.9vh/1.05 'Barlow Condensed', var(--display);
+  text-align: center;
+  text-transform: uppercase;
+}
+.incident-partition > div[data-lost] span {
+  border-color: #000;
+  background: var(--orange);
+  color: #000;
+}
+.incident-partition > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--front);
+  background: #c70d12;
+  mix-blend-mode: hard-light;
+}
+/* Two feelers run ahead of the front. */
+.incident-partition > i + i {
+  inset: 34% auto auto 0;
+  height: 9vh;
+  width: calc(var(--front) + 11%);
+  background: #ff2f8e;
+}
+.incident-partition > i + i + i {
+  top: 58%;
+  height: 4vh;
+  width: calc(var(--front) + 18%);
+}
+.incident-side {
+  position: absolute;
+  z-index: 1;
+  left: 4vh;
+  bottom: 6vh;
+  padding: 1.6vh 0.8vh;
+  border: 0.4vh solid var(--orange);
+  background: #a00a0d;
+  font: 400 6vh/1 'League Gothic', var(--display);
+  text-transform: uppercase;
+  writing-mode: sideways-lr;
+}
+.incident-partition > p {
+  position: absolute;
+  z-index: 1;
+  right: 4vh;
+  bottom: 5vh;
+  margin: 0;
+  font: 700 4.6vh/1 'Barlow Condensed', var(--display);
+  text-transform: uppercase;
+  text-shadow: 0 0 1vh #000;
+}
+.incident-partition > p b {
+  display: block;
+  margin-top: 1vh;
+  padding: 0 2vh;
+  border: 0.6vh double var(--orange);
+  background: #1a0402;
+  font: 400 14vh/1.12 'League Gothic', var(--display);
+}
+.incident-partition > p b[data-off] {
+  background: var(--orange);
+  color: #1a0402;
+}
+
+/* The password of the main bank. */
+.incident-password {
+  width: 82%;
+  transform: perspective(130vh) translateX(-3%) rotateX(10deg) rotateY(-12deg) rotateZ(2deg);
+}
+.incident-password ol {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 1.4vh;
+  margin: 4vh 0;
+  padding: 0;
+  list-style: none;
+}
+.incident .incident-password ol li {
+  border: 0.35vh solid #1f7a45;
+  color: var(--code);
+  font: 21vh/0.92 'VT323', var(--mono);
+  text-align: center;
+}
+.incident .incident-password ol li[data-found] {
+  border-color: var(--lost);
+  background: var(--lost);
+  color: #0b0101;
+}
+.incident-password ul {
+  display: flex;
+  gap: 2vh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.incident .incident-password ul li {
+  flex: 1;
+  border: 0.35vh solid var(--line);
+  color: var(--line);
+  font: 700 4.6vh/1.5 'Barlow Condensed', var(--display);
+  text-align: center;
+  text-transform: uppercase;
+}
+.incident .incident-password ul li[data-done] {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #0d0803;
+}
+
+/* The map of the system. */
+.incident-map {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--code);
+  font: 15px 'Share Tech Mono', var(--mono);
+}
+.incident-map path {
+  fill: none;
+  stroke: var(--code);
+  stroke-width: 2;
+}
+.incident-map path.lost {
+  stroke: #e01a12;
+  stroke-width: 6;
+}
+.incident-map .name {
+  font: 700 30px 'Barlow Condensed', var(--display);
+}
+.incident-map [data-lost] {
+  fill: #d0170f;
+}
+
+/* The program that is sent back through the last unit. */
+.incident-reverse {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 5vh;
+  padding: 4vh;
+  color: var(--code);
+}
+.incident-reverse pre {
+  margin: 0;
+  font: 4.2vh/1 'VT323', var(--mono);
+  opacity: 0.75;
+}
+.incident-reverse p {
+  margin: 2vh 0 4vh;
+  font: 700 3vh/1 'Barlow Condensed', var(--display);
+}
+.incident-reverse .bar {
+  display: flex;
+  gap: 0.4vh;
+  height: 10vh;
+}
+.incident-reverse .bar i {
+  flex: 1;
+  border: 1px solid #1f7a45;
+}
+.incident-reverse .bar i[data-on] {
+  background: var(--code);
+}
+.incident-reverse strong {
+  font: 20vh/1 'VT323', var(--mono);
+}
+
+/* The main display, seen by a camera in the room. */
+.incident-panel {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 920 / 615;
+}
+.incident-panel .core {
+  --signal: #72b4ee;
+}
+.incident-panel .resolution-english {
+  display: none;
+}
+.incident-panel .resolution[data-phase='voting'] {
+  --tone: #ffd95a;
+  animation: vote-blink 0.8s steps(1) infinite;
+}
+@keyframes vote-blink {
+  60% {
+    opacity: 0.15;
+  }
+}
+.core-taken {
+  fill: #b5120d;
+}
+.core-struck {
+  fill: #060202;
+}
+.core-marked {
+  fill: none;
+  stroke: #0a1420;
+  stroke-width: 1.6;
+}
+.core-taken ~ .core-name {
+  fill: #160304;
+}
+.incident-panel > p {
+  position: absolute;
+  inset: 41% 0 auto;
+  margin: 0;
+  padding: 1.6vh;
+  border-block: 0.5vh solid var(--aqua);
+  background: #020a09;
+  color: var(--aqua);
+  font: 700 3.4vh/1.3 'Barlow Condensed', var(--display);
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.incident-panel > p span {
+  display: block;
+  font-size: 8vh;
+}
+
+.incident-countdown {
+  position: absolute;
+  right: 3vh;
+  bottom: 12vh;
+  width: 54vh;
+  padding: 1.6vh 2vh;
+  border: 0.4vh solid var(--alert);
+  background: #0a0202;
+  color: var(--alert);
+  font: 700 2.4vh/1.25 'Barlow Condensed', var(--display);
+  text-transform: uppercase;
+}
+.incident-countdown p {
+  margin: 0;
+}
+.incident-countdown [lang='ja'] {
+  font-size: 3.4vh;
+}
+.incident-countdown svg {
+  display: block;
+  width: 100%;
+  margin: 1vh 0;
+}
+.incident-countdown[data-held] {
+  border-color: var(--aqua);
+  --cd-col: var(--aqua);
+  color: var(--aqua);
+}

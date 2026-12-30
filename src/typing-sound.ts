@@ -33,6 +33,13 @@ export function typingSample(event: KeyboardEvent) {
   if (key.length === 1) return physicalSample ?? '31'
 }
 
+const signs: Record<string, string> = { ',': 'Comma', '.': 'Period', '>': 'Period', '-': 'Minus', '/': 'Slash' }
+/** The key of a character that is typed by the program itself. */
+export const letterSample = (letter: string) =>
+  specialSamples[letter === '\n' ? 'Enter' : letter] ??
+  physicalSamples.get(signs[letter] ?? (/\d/.test(letter) ? 'Digit' : 'Key') + letter.toUpperCase()) ??
+  '31'
+
 export function playTypingSample(sample: string, pressed: boolean, volume: number) {
   if (!volume) return
   const audio = new Audio('./bucklespring/' + sample + (pressed ? '-1.wav' : '-0.wav'))

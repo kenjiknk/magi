@@ -17,6 +17,7 @@
   position: absolute;
   inset: 0 0 9vh;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   overflow: hidden;
 }
@@ -175,8 +176,7 @@
 
 /* The password of the main bank. */
 .incident-password {
-  width: 82%;
-  transform: perspective(130vh) translateX(-3%) rotateX(10deg) rotateY(-12deg) rotateZ(2deg);
+  width: 90%;
 }
 .incident-password ol {
   display: grid;
@@ -189,7 +189,7 @@
 .incident .incident-password ol li {
   border: 0.35vh solid #1f7a45;
   color: var(--code);
-  font: 21vh/0.92 'VT323', var(--mono);
+  font: 24vh/0.92 'VT323', var(--mono);
   text-align: center;
 }
 .incident .incident-password ol li[data-found] {
@@ -222,7 +222,6 @@
 .incident-map {
   width: 100%;
   height: 100%;
-  overflow: visible;
   fill: var(--code);
   font: 15px 'Share Tech Mono', var(--mono);
 }
@@ -242,55 +241,25 @@
   fill: #d0170f;
 }
 
-/* The program that is sent back through the last unit. */
-.incident-reverse {
+/* The main display, square to the viewer, between two sirens. */
+.incident-panel {
+  position: relative;
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: start;
-  gap: 5vh;
-  padding: 4vh;
-  color: var(--code);
+  grid-template: minmax(0, 1fr) / 14vh minmax(0, 1fr) 14vh;
 }
-.incident-reverse pre {
-  margin: 0;
-  font: 4.2vh/1 'VT323', var(--mono);
-  opacity: 0.75;
+.incident .panel {
+  min-width: 0;
+  min-height: 0;
 }
-.incident-reverse p {
-  margin: 2vh 0 4vh;
-  font: 700 3vh/1 'Barlow Condensed', var(--display);
-}
-.incident-reverse .bar {
-  display: flex;
-  gap: 0.4vh;
-  height: 10vh;
-}
-.incident-reverse .bar i {
-  flex: 1;
-  border: 1px solid #1f7a45;
-}
-.incident-reverse .bar i[data-on] {
-  background: var(--code);
-}
-.incident-reverse strong {
-  font: 20vh/1 'VT323', var(--mono);
-}
-
-/* The main display, seen by a camera in the room. */
-.incident-panel {
-  position: relative;
-  height: 100%;
-  aspect-ratio: 920 / 615;
-}
-.incident-panel .core {
+.incident .core {
   --signal: #72b4ee;
 }
-.incident-panel .resolution-english {
+.incident .resolution-english {
   display: none;
 }
-.incident-panel .resolution[data-phase='voting'] {
+.incident .resolution[data-phase='voting'] {
   --tone: #ffd95a;
   animation: vote-blink 0.8s steps(1) infinite;
 }
@@ -313,49 +282,202 @@
 .core-taken ~ .core-name {
   fill: #160304;
 }
-.incident-panel > p {
-  position: absolute;
-  inset: 41% 0 auto;
-  margin: 0;
-  padding: 1.6vh;
-  border-block: 0.5vh solid var(--aqua);
+.incident-siren {
+  display: grid;
+  place-items: center;
+  margin: 1.4vh;
+  border: 0.5vh solid var(--lost);
+  background: #1c0302;
+  color: #e0251c;
+  font-size: 8.4vh;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  writing-mode: vertical-rl;
+  animation: siren 1s steps(1) infinite;
+}
+@keyframes siren {
+  50% {
+    background: var(--lost);
+    color: #120202;
+  }
+}
+.incident-siren[data-freed] {
+  border-color: var(--aqua);
   background: #020a09;
   color: var(--aqua);
-  font: 700 3.4vh/1.3 'Barlow Condensed', var(--display);
+  animation: none;
+}
+.incident-refusals {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vh;
+}
+.incident-refusals b {
+  visibility: hidden;
+  padding: 3vh 3.4vh;
+  border: 1.4vh double #ff3b2c;
+  background: #140202;
+  color: #ff3b2c;
+  font-size: 17vh;
+  line-height: 1;
+}
+.incident-refusals b[data-shown] {
+  visibility: visible;
+}
+.incident-panel > p {
+  position: absolute;
+  inset: 34% 0 auto;
+  margin: 0;
+  padding: 2vh;
+  border-block: 0.8vh solid #000;
+  background: var(--lost);
+  color: #0d0202;
+  font: 700 6vh/1.2 'Barlow Condensed', var(--display);
   letter-spacing: 0.14em;
   text-align: center;
   text-transform: uppercase;
 }
+.incident-panel > p[data-tone='clear'] {
+  border-color: var(--aqua);
+  background: #020a09;
+  color: var(--aqua);
+}
 .incident-panel > p span {
   display: block;
-  font-size: 8vh;
+  font-size: 13vh;
 }
 
+/* The terminal inside the last unit. */
+.incident pre {
+  margin: 0;
+  font: 5vh/1.08 'VT323', var(--mono);
+  white-space: pre-wrap;
+}
+.incident pre i {
+  color: var(--aqua);
+  font-style: normal;
+}
+.incident pre [data-tone='print'] {
+  color: var(--code);
+}
+.incident pre [data-tone='alert'] {
+  color: #ff4a3a;
+}
+.incident pre b {
+  display: inline-block;
+  width: 0.45em;
+  height: 0.8em;
+  margin-left: 0.1em;
+  vertical-align: -0.1em;
+  background: currentcolor;
+}
+.incident-terminal {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1.6vh;
+  padding: 1.6vh;
+}
+.incident-terminal > section {
+  overflow: hidden;
+  border: 0.4vh solid var(--orange);
+  background: #0d0803;
+}
+.incident-terminal h2 {
+  display: flex;
+  align-items: center;
+  gap: 2vh;
+  padding: 1vh 2vh;
+  background: var(--orange);
+  color: #0d0803;
+  font-size: 5vh;
+}
+.incident-terminal h2 small {
+  margin-left: auto;
+  color: inherit;
+  font: 700 2.6vh/1 'Barlow Condensed', var(--display);
+}
+.incident-terminal pre {
+  padding: 1.6vh 2.4vh;
+}
+.incident-terminal aside {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 1.6vh;
+  min-width: 0;
+}
+.incident-terminal ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 700 3.2vh/1.35 'Barlow Condensed', var(--display);
+}
+.incident-terminal li {
+  display: grid;
+  grid-template-columns: 21vh 1fr 9vh;
+  align-items: center;
+}
+.incident-terminal li i {
+  height: 2.4vh;
+  background: linear-gradient(90deg, #72b4ee var(--held), var(--lost) 0);
+}
+.incident-terminal li b {
+  text-align: right;
+}
 .incident-countdown {
-  position: absolute;
-  right: 3vh;
-  bottom: 12vh;
-  width: 54vh;
-  padding: 1.6vh 2vh;
-  border: 0.4vh solid var(--alert);
+  padding: 1vh 2vh;
+  border: 0.5vh solid var(--alert);
   background: #0a0202;
   color: var(--alert);
-  font: 700 2.4vh/1.25 'Barlow Condensed', var(--display);
+  font: 700 2.8vh/1.2 'Barlow Condensed', var(--display);
   text-transform: uppercase;
 }
 .incident-countdown p {
   margin: 0;
 }
 .incident-countdown [lang='ja'] {
-  font-size: 3.4vh;
+  font-size: 3.6vh;
 }
 .incident-countdown svg {
   display: block;
   width: 100%;
-  margin: 1vh 0;
+  height: 18vh;
+  margin-top: 0.6vh;
 }
 .incident-countdown[data-held] {
-  border-color: var(--aqua);
   --cd-col: var(--aqua);
+  border-color: var(--aqua);
   color: var(--aqua);
+}
+
+/* The last seconds. Never more than two changes of light a second. */
+.incident[data-danger] {
+  animation: danger 1s steps(1) infinite;
+}
+.incident[data-danger='last'] .incident-countdown {
+  animation: siren 1s steps(1) infinite;
+}
+.incident[data-danger='last'] .incident-countdown .eu-7seg-off {
+  fill: none;
+}
+@keyframes danger {
+  50% {
+    background: #7d0c08;
+  }
+}
+
+/* After the alarm, only her terminal. */
+.incident[data-shot='thanks'] .incident-shot {
+  inset: 0;
+  background: #020202;
+}
+.incident[data-shot='thanks'] > footer {
+  display: none;
+}
+.incident[data-shot='thanks'] pre {
+  font-size: 7vh;
 }

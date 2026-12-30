@@ -476,7 +476,6 @@ export default function App() {
         <Incident
           still={!settings.motion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
           volume={settings.volume}
-          sound={(name) => void sound(name)}
           end={repel}
         />
       )}

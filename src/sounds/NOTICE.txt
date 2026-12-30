@@ -10,3 +10,6 @@ Submarine horn alarm                  craigsmith     https://freesound.org/peopl
 Submarine sonar ping                  Breviceps      https://freesound.org/people/Breviceps/sounds/493162/
 Mains switch-off (synthesized)        Qvantor        https://freesound.org/people/Qvantor/sounds/886834/
 Factory buzzer (synthesized)          Qvantor        https://freesound.org/people/Qvantor/sounds/882932/
+
+iruel.ogg, the score of the Iruel incident, contains no recordings. It is synthesized in full by
+scripts/score-iruel.cjs and has the license of this project.

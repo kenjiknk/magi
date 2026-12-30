@@ -4,7 +4,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { act } from 'react'
 import App from '../src/App'
 import { pieces } from '../src/cells'
-import { beats, cues, isIntrusion, sceneAt } from '../src/intrusion'
+import { beats, isIntrusion, sceneAt } from '../src/intrusion'
+import { help, keys, screen, session } from '../src/reverse'
 import { defaults } from '../src/types'
 
 let root: Root | undefined
@@ -62,7 +63,6 @@ it('cuts every unit into pieces that all fall', () => {
     expect(list.length).toBeGreaterThan(60)
     expect(new Set(list.map((piece) => piece.fill)).size).toBe(list.length)
   }
-  expect(cues.map(([at]) => at)).toEqual(cues.map(([at]) => at).sort((a, b) => a - b))
 })
 
 it('does not show a unit as lost when the attack on it begins', async () => {
@@ -79,6 +79,23 @@ it('does not show a unit as lost when the attack on it begins', async () => {
   expect(lengths[1]).toBeLessThan(lengths[2])
 })
 
+it('finishes the reverse program in time, with or without help', () => {
+  const text = (t: number, helped?: Map<object, number>) =>
+    screen(session, t, helped)
+      .map((line) => line.text)
+      .join('\n')
+  expect(text(beats.held - 1)).toContain('its own end\nend\nsend reverse')
+  expect(text(45)).not.toContain('its own end')
+  const helped = new Map<object, number>()
+  for (let key = 0; key < 200; key++) help(helped, 45)
+  expect(text(45, helped)).toContain('its own end\nend')
+  expect(text(45, helped)).not.toContain('SENT')
+  // Nobody types faster than about twenty keys a second.
+  const gaps = keys.slice(1).map((key, index) => key.at - keys[index].at)
+  expect(Math.min(...gaps)).toBeGreaterThan(0.02)
+  expect(keys.at(-1)!.at).toBeLessThan(beats.end)
+})
+
 it('plays every shot without a vote and returns to the prompt', async () => {
   const { start, input, enter } = await open(true)
   vi.useFakeTimers()
@@ -90,7 +107,7 @@ it('plays every shot without a vote and returns to the prompt', async () => {
     if (shot() !== seen.at(-1)) seen.push(shot())
   }
   await act(async () => vi.advanceTimersByTime(1000))
-  expect(seen.filter(Boolean)).toEqual(['partition', 'password', 'map', 'panel', 'reverse', 'panel'])
+  expect(seen.filter(Boolean)).toEqual(['partition', 'password', 'map', 'panel', 'terminal', 'panel', 'thanks'])
   expect(shot()).toBeUndefined()
   expect(input.value).toBe('')
   expect(start).not.toHaveBeenCalled()

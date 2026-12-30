@@ -1,7 +1,7 @@
 import type { sounds } from './types'
 
 export type SoundEvent = (typeof sounds)[number]
-type Cue = SoundEvent | 'deliberation'
+type Cue = SoundEvent | 'deliberation' | 'iruel'
 
 /** Inlined because the content policy does not let the page fetch files. */
 const recordings = import.meta.glob<string>('./sounds/*.ogg', {
@@ -63,19 +63,33 @@ export async function play(event: SoundEvent, volume: number, custom: boolean) {
   next.source.start(start)
 }
 
-/** A short square tone, for the counters of the Iruel incident. */
-export function tone(frequency: number, seconds: number, volume: number) {
-  if (!audio || !volume) return
-  const now = audio.currentTime
-  const source = audio.createOscillator()
-  const gain = audio.createGain()
-  source.type = 'square'
-  source.frequency.value = frequency
-  gain.gain.setValueAtTime((volume / 100) * 0.16, now)
-  gain.gain.setTargetAtTime(0, now + seconds, 0.01)
-  source.connect(gain).connect(audio.destination)
-  source.start(now)
-  source.stop(now + seconds + 0.1)
+/** Plays the score of the Iruel incident from a moment of its timeline, until it is stopped. */
+export function score(from: number, volume: number) {
+  let stop = () => {}
+  let stopped = false
+  async function begin() {
+    if (!volume) return
+    const context = await ready()
+    const buffer = await builtin(context, 'iruel')
+    if (stopped) return
+    const now = context.currentTime
+    const { source, gain } = voice(context, buffer, now)
+    gain.gain.value = volume / 100
+    current?.gain.gain.setTargetAtTime(0, now, 0.05)
+    source.start(now, from)
+    stop = () => {
+      gain.gain.setTargetAtTime(0, context.currentTime, 0.08)
+      source.stop(context.currentTime + 0.6)
+    }
+  }
+  return {
+    // The cues already report an unavailable audio device.
+    started: begin().catch(() => {}),
+    stop() {
+      stopped = true
+      stop()
+    },
+  }
 }
 
 /** Moves the cue that is playing forward, with a short crossfade. */

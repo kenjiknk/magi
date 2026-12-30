@@ -11,5 +11,27 @@ Submarine sonar ping                  Breviceps      https://freesound.org/peopl
 Mains switch-off (synthesized)        Qvantor        https://freesound.org/people/Qvantor/sounds/886834/
 Factory buzzer (synthesized)          Qvantor        https://freesound.org/people/Qvantor/sounds/882932/
 
-iruel.ogg, the score of the Iruel incident, contains no recordings. It is synthesized in full by
-scripts/score-iruel.cjs and has the license of this project.
+iruel.ogg, the score of the Iruel incident, is mixed by scripts/score-iruel.cjs from recordings with
+the same dedication. The orchestra is VSCO 2: Community Edition, published note by note by sgossner:
+https://freesound.org/people/sgossner/packs/
+
+Air raid siren test, Devonport        audiojacked       https://freesound.org/people/audiojacked/sounds/336640/
+Big structure, heard from inside      Osvoldon          https://freesound.org/people/Osvoldon/sounds/653294/
+Big metal door                        kyles             https://freesound.org/people/kyles/sounds/406197/
+Door smash                            qubodup           https://freesound.org/people/qubodup/sounds/218890/
+Bunker door, metallic groan           hinchinbrook      https://freesound.org/people/hinchinbrook/sounds/496836/
+Heat press, creaking                  lolamadeus        https://freesound.org/people/lolamadeus/sounds/161222/
+Arc welding sparks                    weaveofkev        https://freesound.org/people/weaveofkev/sounds/396240/
+Radio interference, DVD burner        cognito perceptu  https://freesound.org/people/cognito%20perceptu/sounds/17470/
+Geiger counter                        Sanderboah        https://freesound.org/people/Sanderboah/sounds/674113/
+Failing hard drive                    EverydaySounds    https://freesound.org/people/EverydaySounds/sounds/378913/
+Rotary switch and relay               xdrav             https://freesound.org/people/xdrav/sounds/112844/
+Pinball knocker, 1970s                bassmosphere      https://freesound.org/people/bassmosphere/sounds/384701/
+14k modem, 1999                       G_M_D_THREE       https://freesound.org/people/G_M_D_THREE/sounds/454651/
+Server room, stray emissions          aerror            https://freesound.org/people/aerror/sounds/329907/
+Bridge crane warning buzzer           qubodup           https://freesound.org/people/qubodup/sounds/832414/
+Big breaker, metal click              kyles             https://freesound.org/people/kyles/sounds/451933/
+Heartbeat                             michorvath        https://freesound.org/people/michorvath/sounds/273150/
+Clock                                 abyeditsound      https://freesound.org/people/abyeditsound/sounds/450509/
+Tam-tam                               collinb1000       https://freesound.org/people/collinb1000/sounds/634870/
+Cymbal roll                           josh.stovall      https://freesound.org/people/josh.stovall/sounds/711620/

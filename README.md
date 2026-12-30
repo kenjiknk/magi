@@ -63,14 +63,14 @@ is no other pilot ready. Do we order him to board?"** REJECTED 否決, two to on
 The Commander has been informed. He ordered the pilot to board. More decisions, and the conduct of the
 MAGI in the series, are in the [service record](docs/service-record.md).
 
+> **[OOC]** The answers are real and unedited, but each unit is a language model playing a character.
+> Agreement among the three is not proof of anything. Do not use a vote to decide on health, safety, law
+> or money.
+
 **The Iruel incident.** Enter `iruel` at the prompt and the Eleventh Angel takes the MAGI, as in episode 13.
 When the terminal of Dr. Ritsuko Akagi opens, your keys write her program. Turn the sound on.
 
 https://github.com/user-attachments/assets/913bc6f3-3233-4347-a100-5dccd7ec7e33
-
-> **[OOC]** The answers are real and unedited, but each unit is a language model playing a character.
-> Agreement among the three is not proof of anything. Do not use a vote to decide on health, safety, law
-> or money.
 
 ## 2. Authorised uses
 

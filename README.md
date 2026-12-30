@@ -124,8 +124,8 @@ To start from source, see the [technical reference](docs/technical.md#start-from
   [Share Tech Mono](src/fonts/ShareTechMono-OFL.txt) and [League Gothic](src/fonts/LeagueGothic-OFL.txt)
 - Keyboard: [Bucklespring](https://github.com/zevv/bucklespring) recordings of an IBM Model M, under
   [their own GPL](public/bucklespring/NOTICE.txt)
-- Sound effects: public-domain recordings of period machines, [listed here](src/sounds/NOTICE.txt).
-  None of it is audio from the series.
+- Sound effects and music: public-domain recordings of machines, alarms and an orchestra,
+  [listed here](src/sounds/NOTICE.txt). None of it is audio from the series.
 
 **[OOC]** _Neon Genesis Evangelion_ and NERV belong to their owners. This project has no affiliation
 with khara or Gainax. The pictures use sample votes and sample system readings.

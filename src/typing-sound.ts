@@ -33,11 +33,19 @@ export function typingSample(event: KeyboardEvent) {
   if (key.length === 1) return physicalSample ?? '31'
 }
 
-const signs: Record<string, string> = { ',': 'Comma', '.': 'Period', '>': 'Period', '-': 'Minus', '/': 'Slash' }
+/** Signs as they lie on a keyboard with the US layout, with and without Shift. */
+const signs = new Map<string, string>(
+  Object.entries({
+    Digit3: '#', Digit7: '&', Digit8: '*', Digit9: '(', Digit0: ')', Minus: '-_', Equal: '=+',
+    BracketLeft: '[{', BracketRight: ']}', Semicolon: ';:', Quote: '\'"', Comma: ',<', Period: '.>', Slash: '/?',
+  }).flatMap(([code, letters]) => [...letters].map((letter) => [letter, code] as const)),
+)
+const controls: Record<string, string> = { '\n': specialSamples.Enter, '\x1b': '01' }
 /** The key of a character that is typed by the program itself. */
 export const letterSample = (letter: string) =>
-  specialSamples[letter === '\n' ? 'Enter' : letter] ??
-  physicalSamples.get(signs[letter] ?? (/\d/.test(letter) ? 'Digit' : 'Key') + letter.toUpperCase()) ??
+  controls[letter] ??
+  specialSamples[letter] ??
+  physicalSamples.get(signs.get(letter) ?? (/\d/.test(letter) ? 'Digit' : 'Key') + letter.toUpperCase()) ??
   '31'
 
 export function playTypingSample(sample: string, pressed: boolean, volume: number) {

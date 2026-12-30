@@ -5,7 +5,8 @@ import { act } from 'react'
 import App from '../src/App'
 import { pieces } from '../src/cells'
 import { beats, isIntrusion, sceneAt } from '../src/intrusion'
-import { help, keys, screen, session } from '../src/reverse'
+import { editor, help, highlight, keys, mother, screen, session } from '../src/reverse'
+import { letterSample, typingSample } from '../src/typing-sound'
 import { defaults } from '../src/types'
 
 let root: Root | undefined
@@ -79,21 +80,46 @@ it('does not show a unit as lost when the attack on it begins', async () => {
   expect(lengths[1]).toBeLessThan(lengths[2])
 })
 
-it('finishes the reverse program in time, with or without help', () => {
-  const text = (t: number, helped?: Map<object, number>) =>
-    screen(session, t, helped)
+it('finishes the program of her mother in time, with or without help', () => {
+  const shell = (t: number) =>
+    screen(session, t)
       .map((line) => line.text)
       .join('\n')
-  expect(text(beats.held - 1)).toContain('its own end\nend\nsend reverse')
-  expect(text(45)).not.toContain('its own end')
+  expect(shell(beats.countdown)).toContain('vim reverse.c')
+  expect(editor(beats.terminal)).toBeUndefined()
+  expect(editor(38)).toMatchObject({ text: mother, row: 0, column: 0 })
+  expect(editor(50)!.text).not.toContain('let_go')
+  expect(editor(58.6)!.text).toMatch(/let_go\(iruel\);\n}$/)
+  // The file that is written has the size that vim reports.
+  const file = editor(58.6)!.text + '\n'
+  expect(shell(beats.held - 0.5)).toContain(`${file.split('\n').length - 1}L, ${file.length}B written`)
+  expect(shell(beats.held - 0.5)).toMatch(/make reverse\n.*\n\.\/reverse$/)
+
   const helped = new Map<object, number>()
-  for (let key = 0; key < 200; key++) help(helped, 45)
-  expect(text(45, helped)).toContain('its own end\nend')
-  expect(text(45, helped)).not.toContain('SENT')
+  for (let key = 0; key < 400; key++) help(helped, 45)
+  expect(editor(45, helped)!.text).toBe(editor(58.6)!.text)
   // Nobody types faster than about twenty keys a second.
   const gaps = keys.slice(1).map((key, index) => key.at - keys[index].at)
   expect(Math.min(...gaps)).toBeGreaterThan(0.02)
   expect(keys.at(-1)!.at).toBeLessThan(beats.end)
+})
+
+it('has a key for every character of the program, and keeps Escape silent elsewhere', () => {
+  expect([...'\n\x1bG(;_ '].map(letterSample)).toEqual(['1c', '01', '22', '0a', '27', '0c', '39'])
+  // A key that is not known sounds like N.
+  const unknown = keys.filter(({ letter }) => letter.toLowerCase() !== 'n' && letterSample(letter) === '31')
+  expect(unknown).toEqual([])
+  expect(typingSample(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }))).toBeUndefined()
+})
+
+it('colours the program without changing it', () => {
+  const { text } = editor(58.6)!
+  const lines = highlight(text)
+  expect(lines.map((line) => line.map((token) => token.text).join('')).join('\n')).toBe(text)
+  expect(lines[1]).toEqual([{ kind: 'comment', text: ' * How to take the MAGI back. Not finished.' }])
+  expect(lines.flat().find((token) => token.text === 'while')?.kind).toBe('word')
+  // A comment that is still being typed is a comment already.
+  expect(highlight('a /* b').at(-1)!.at(-1)).toEqual({ kind: 'comment', text: '/* b' })
 })
 
 it('plays every shot without a vote and returns to the prompt', async () => {

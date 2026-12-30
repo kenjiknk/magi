@@ -404,6 +404,58 @@
 .incident-terminal pre {
   padding: 1.6vh 2.4vh;
 }
+/* Its editor. */
+.incident-vim {
+  padding: 0.4vh 1.6vh;
+  color: #f3c088;
+  font: 4.2vh/4.25vh 'VT323', var(--mono);
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+.incident-vim p {
+  position: relative;
+  margin: 0;
+  height: 4.25vh;
+}
+.incident-vim i {
+  display: inline-block;
+  width: 3ch;
+  margin-right: 1ch;
+  color: #8a6a35;
+  font-style: normal;
+  text-align: right;
+}
+.incident-vim p > b {
+  position: absolute;
+  /* The letters of this font sit low in their line. */
+  inset-block: 0.65vh -0.65vh;
+  width: 1ch;
+  background: var(--orange);
+  mix-blend-mode: difference;
+}
+.incident-vim div {
+  display: flex;
+  color: #fff;
+}
+.incident-vim div span {
+  margin-left: auto;
+}
+.incident-vim [data-kind='comment'] {
+  color: #6fa8dc;
+}
+.incident-vim [data-kind='include'] {
+  color: #d58cf0;
+}
+.incident-vim [data-kind='string'],
+.incident-vim [data-kind='constant'] {
+  color: #ff6a5a;
+}
+.incident-vim [data-kind='word'] {
+  color: #ffe14a;
+}
+.incident-vim [data-kind='type'] {
+  color: var(--code);
+}
 .incident-terminal aside {
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);

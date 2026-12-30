@@ -281,11 +281,16 @@ async function compose({ beats, found, entered, recordings, RATE }) {
 
   // Alone in the last unit. A piano remembers the tune of somebody who used to work here.
   const t = beats.terminal
-  clip('emissions', t - 0.6, 12, { gain: 0.1, low: 5000, attack: 1, release: 4 })
+  clip('emissions', t - 0.6, 14, { gain: 0.1, low: 5000, attack: 1, release: 4 })
   clip('breaker', t, 0.9, { gain: 0.35 })
-  play('quietCellos', [38, 45], t - 0.2, 5.6, 0.15, { attack: 1.2, release: 1.2 })
-  const tune = [[69, 0.3], [74, 1.25], [72, 2], [69, 2.6], [65, 3.6]]
+  play('quietCellos', [38, 45], t - 0.2, 5.3, 0.15, { attack: 1.2, release: 0.8 })
+  play('quietCellos', [43, 50], t + 4.6, 2.6, 0.15, { attack: 0.6, release: 0.6 })
+  play('quietCellos', [45, 52], t + 6.7, 2.6, 0.17, { attack: 0.6, release: 0.5 })
+  // The second phrase asks, and the clock answers.
+  const tune = [[69, 0.3], [74, 1.25], [72, 2], [69, 2.6], [65, 3.6], [67, 4.8], [70, 5.6], [69, 6.3], [64, 7]]
   for (const [note, at] of tune) play('piano', note, t + at, 3.6, 0.34, { release: 2.4, attack: 0.002, wet: 0.6 })
+  play('piano', [43, 55], t + 4.8, 2.4, 0.18, { release: 1.4, attack: 0.002, wet: 0.6 })
+  play('piano', [45, 57], t + 7, 2.4, 0.18, { release: 1.4, attack: 0.002, wet: 0.6 })
   play('piano', [38, 50], t + 0.3, 5, 0.2, { release: 3, attack: 0.002, wet: 0.6 })
 
   // Twenty seconds: a heart, a clock, and the orchestra that comes in behind them.

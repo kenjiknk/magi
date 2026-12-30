@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { EvaCountdownDigits } from './components/evangelion/seven-seg'
 import { beats, entered, found, sceneAt, type Scene } from './intrusion'
 import Panel from './Panel'
-import { help, keys, screen, session, thanks, type Help } from './reverse'
+import { editor, help, highlight, keys, screen, session, thanks, type Help } from './reverse'
 import { score } from './sound'
 import { letterSample, playTypingSample, typingSample } from './typing-sound'
 import { units } from './types'
@@ -198,9 +198,42 @@ function Lines({ entries, time, helped }: { entries: typeof session; time: numbe
   )
 }
 
+const ROWS = 17
+/** The editor, with the line numbers and the colours that she has set. */
+function Vim({ text, row, column, status }: NonNullable<ReturnType<typeof editor>>) {
+  const lines = highlight(text)
+  const first = Math.max(0, row - ROWS + 1)
+  return (
+    <div className="incident-vim">
+      {Array.from({ length: ROWS }, (_, index) => {
+        const line = lines[first + index]
+        if (!line) return <p key={index}>~</p>
+        return (
+          <p key={index}>
+            <i>{first + index + 1}</i>
+            {line.map((token, part) => (
+              <span key={part} data-kind={token.kind}>
+                {token.text}
+              </span>
+            ))}
+            {first + index === row && <b style={{ left: column + 4 + 'ch' }} />}
+          </p>
+        )
+      })}
+      <div>
+        {status}
+        <span>
+          {row + 1},{column + 1}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 function Terminal({ scene, time, helped }: { scene: Scene; time: number; helped: Help }) {
   const { countdown = 20, taken } = scene
   const left = countdown.toFixed(2).padStart(5, '0')
+  const file = editor(time, helped)
   return (
     <div className="incident-terminal">
       <section>
@@ -208,7 +241,7 @@ function Terminal({ scene, time, helped }: { scene: Scene; time: number; helped:
           Casper·3 <span lang="ja">保守端末</span>
           <small>Operator: R. Akagi</small>
         </h2>
-        <Lines entries={session} time={time} helped={helped} />
+        {file ? <Vim {...file} /> : <Lines entries={session} time={time} helped={helped} />}
       </section>
       <aside>
         <div className="incident-countdown" data-held={time >= beats.held || undefined}>

@@ -23,6 +23,10 @@ the mother and the woman. The operator submits a question that can be answered w
 units answer independently, contest each other's reasons if they disagree, and return a decision with
 its grounds, its dissent and its conditions.
 
+**A deliberation.** An Angel is above the city. Does Shinji pilot, or does Rei go out again, wounded?
+
+https://github.com/user-attachments/assets/61b2caeb-c4e0-4deb-9063-d0ad662f8f41
+
 <table>
 <tr><th colspan="2">MAGI</th></tr>
 <tr><td><b>Type</b></td><td>Decision system, three units</td></tr>
@@ -58,6 +62,11 @@ is no other pilot ready. Do we order him to board?"** REJECTED 否決, two to on
 
 The Commander has been informed. He ordered the pilot to board. More decisions, and the conduct of the
 MAGI in the series, are in the [service record](docs/service-record.md).
+
+**The Iruel incident.** Enter `iruel` at the prompt and the Eleventh Angel takes the MAGI, as in episode 13.
+When the terminal of Dr. Ritsuko Akagi opens, your keys write her program. Turn the sound on.
+
+https://github.com/user-attachments/assets/913bc6f3-3233-4347-a100-5dccd7ec7e33
 
 > **[OOC]** The answers are real and unedited, but each unit is a language model playing a character.
 > Agreement among the three is not proof of anything. Do not use a vote to decide on health, safety, law
@@ -107,17 +116,6 @@ To start from source, see the [technical reference](docs/technical.md#start-from
 | **Verdict.** Who decided, who dissented and why | **Settings.** A model and an effort for each unit |
 | ![Vote counts by unit and how often each pair agrees](docs/patterns.png) | ![A full-screen orange EMERGENCY banner between rows of red kanji plates](docs/emergency.png) |
 | **Patterns.** How each unit tends to vote | **Alarm.** Raised by a deadlock or a failure |
-
-### Recordings
-
-**The Iruel incident.** Enter `iruel` at the prompt to replay episode 13. When the terminal of
-Dr. Akagi opens, your keys write her program. Turn the sound on.
-
-https://github.com/user-attachments/assets/913bc6f3-3233-4347-a100-5dccd7ec7e33
-
-**A deliberation.** An Angel is above the city: does Shinji pilot, or does Rei go out again, wounded?
-
-https://github.com/user-attachments/assets/1316e599-759e-4ce1-84a1-d1edc524271d
 
 ## 5. Security
 

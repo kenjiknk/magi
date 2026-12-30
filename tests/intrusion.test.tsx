@@ -65,6 +65,20 @@ it('cuts every unit into pieces that all fall', () => {
   expect(cues.map(([at]) => at)).toEqual(cues.map(([at]) => at).sort((a, b) => a - b))
 })
 
+it('does not show a unit as lost when the attack on it begins', async () => {
+  const { default: Panel } = await import('../src/Panel')
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+  root = createRoot(document.body)
+  const lengths: number[] = []
+  for (const share of [0.001, 0.05, 0.5]) {
+    const props = { phase: 'voting', updates: [], open() {}, localCount: 3, limit: 1, rule: 'unanimous' } as const
+    await act(async () => root!.render(<Panel {...props} taken={[share, 0, 0]} />))
+    lengths.push(document.querySelector('.core-taken > path')!.getAttribute('d')!.length)
+  }
+  expect(lengths[0]).toBe(0)
+  expect(lengths[1]).toBeLessThan(lengths[2])
+})
+
 it('plays every shot without a vote and returns to the prompt', async () => {
   const { start, input, enter } = await open(true)
   vi.useFakeTimers()

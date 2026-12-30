@@ -28,7 +28,7 @@ function Taken({ index, share }: { index: number; share: number }) {
   if (count >= list.length) return <path className="core-taken" d={frame} />
   const draw = (from: number, to: number, part: 'fill' | 'edge') =>
     list
-      .slice(Math.max(0, from), to)
+      .slice(Math.max(0, from), Math.max(0, to))
       .map((piece) => piece[part])
       .join('')
   return (
